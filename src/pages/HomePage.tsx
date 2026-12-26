@@ -1173,12 +1173,12 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
           const cExit = gsap.timeline({
             scrollTrigger: {
               trigger: clientsWrapRef.current,
-              start: () => `top+=${window.innerHeight * 1.95} top`,
+              start: () => `top+=${window.innerHeight * 2.15} top`,
               end: () => `+=${window.innerHeight * 1.0}`,
               scrub: 0.45,
             },
           });
-          cExit.to(clientsInnerRef.current, { scale: 0.88, yPercent: -32, ease: 'quad.in' }, 0);
+          cExit.to(clientsInnerRef.current, { scale: 0.94, yPercent: -12, ease: 'quad.in' }, 0);
           if (clientsShadeRef.current)
             cExit.to(clientsShadeRef.current, { opacity: 0.75, ease: 'quad.in' }, 0);
         }
@@ -1640,10 +1640,10 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
 
   return (
     <div ref={rootRef} className="relative w-full bg-[#020202]">
-      {/* STAGE 1 — HERO (mobile: 240vh -100vh -> 140vh, desktop: 450vh -275vh -> 175vh) */}
+      {/* STAGE 1 — HERO (mobile: 340vh -200vh -> net 140vh, desktop: 450vh -275vh -> 175vh) */}
       <div
         ref={heroWrapRef}
-        className="relative z-10 h-[240vh] -mb-[100vh] lg:h-[450vh] lg:-mb-[275vh] pointer-events-none"
+        className="relative z-10 h-[340vh] -mb-[200vh] lg:h-[450vh] lg:-mb-[275vh] pointer-events-none"
       >
         <section className="pointer-events-auto sticky top-0 h-screen w-full overflow-hidden bg-[#120404]">
           <div className="relative hidden lg:block h-full w-full">
@@ -1822,7 +1822,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
       >
         <section
           ref={clientsViewRef}
-          className="pointer-events-auto sticky top-0 h-screen w-full overflow-hidden bg-[#760000]"
+          className="pointer-events-auto sticky top-0 h-screen w-full overflow-hidden"
         >
           <div
             ref={clientsInnerRef}
