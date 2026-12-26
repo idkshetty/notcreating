@@ -1,0 +1,296 @@
+@import "tailwindcss";
+
+:root {
+  --japanese-maple: #760000;
+  --aths-special: #eee3d1;
+  --flamingo: #f85e34;
+  --black: #020202;
+  --thunderbird: #ce1f1a;
+  --ming: #3b758b;
+  --tan-hide: #f8a351;
+  --piper: #bd6623;
+
+  /* Compatibility aliases */
+  --crimson-deep: #760000;
+  --crimson-rail: #ce1f1a;
+  --crimson-dark-fill: #5c0000;
+  --crimson-brand: #760000;
+  --vermilion: #f85e34;
+  --cream: #eee3d1;
+  --void: #020202;
+  --teal: #3b758b;
+  --amber: #f8a351;
+  --sienna: #bd6623;
+
+  /* Responsive floating navbar geometry matching monument.tv */
+  --global-padding: 15px;
+  --rail-width: 66px;
+  --rail-inset: 15px;
+  --content-padding: 75px;
+  --navbar-padding: 102px;
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --global-padding: 12px;
+    --rail-width: 0px;
+    --rail-inset: 12px;
+    --content-padding: 16px;
+    --navbar-padding: 16px;
+  }
+}
+
+html {
+  overflow-x: clip;
+  background-color: var(--japanese-maple);
+  color: var(--aths-special);
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background-color: var(--japanese-maple);
+  font-family: 'neue-haas-grotesk-text', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--flamingo);
+  color: var(--black);
+}
+
+/* Monument.tv exact Adobe Fonts typography stacks — inside @layer components so Tailwind utilities win */
+@layer components {
+  .font-display {
+    font-family: 'obviously-narrow', 'Anton', Impact, 'Arial Narrow', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+  }
+
+  .font-editorial {
+    font-family: 'larken', 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+  }
+
+  .font-sans {
+    font-family: 'neue-haas-grotesk-text', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  /* Safe left padding clearing the floating desktop left rail */
+  .nav-safe-pl {
+    padding-left: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .nav-safe-pl {
+      padding-left: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1025px) {
+    .nav-safe-pl {
+      padding-left: var(--navbar-padding);
+    }
+  }
+}
+
+/* Edge-to-edge shell so full-bleed media runs under the floating inset red bar */
+.app-shell {
+  padding-left: 0;
+  min-height: 100vh;
+}
+
+/* Hand-cut SVG paper clip-paths from monument.tv */
+.nav-toggle-clip-desktop {
+  clip-path: url(#nav-toggle-mask);
+}
+
+.nav-toggle-clip-mobile {
+  clip-path: url(#nav-toggle-mask-m);
+}
+
+.nav-drawer-left-clip {
+  clip-path: url(#left-clip);
+}
+
+.nav-drawer-right-clip {
+  clip-path: url(#right-clip);
+}
+
+/* Vertical HUD writing mode registered as a Tailwind v4 utility so responsive variants (lg:vertical-rl-flip) always compile */
+@utility vertical-rl-flip {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* Client marquee */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@layer components {
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 28s linear infinite;
+  }
+
+  .marquee-track:hover {
+    animation-play-state: paused;
+  }
+}
+
+/* Filter network SVG logos cleanly to match flamingo #f85e34 on deep crimson */
+.logo-flamingo-tint {
+  filter: brightness(0) saturate(100%) invert(48%) sepia(84%) saturate(2675%) hue-rotate(343deg) brightness(102%) contrast(95%);
+}
+
+/* Monument.tv SplitText clip container */
+.splitext-clip {
+  display: inline-flex;
+  overflow: clip;
+  vertical-align: top;
+}
+
+.splitext-clip .split-part {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Monument.tv linear-gradient underline draw on hover */
+.underline-hover > span {
+  background-image: linear-gradient(
+    transparent calc(100% - var(--underline-size, 2px)),
+    currentColor calc(100% - var(--underline-size, 2px))
+  );
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: var(--underline-width, 0%) 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 0.3s cubic-bezier(0.45, 0, 0.55, 1);
+  padding-bottom: 3px;
+}
+
+.group:hover .underline-hover > span,
+.underline-hover:hover > span {
+  --underline-width: 100%;
+}
+
+/* Monument.tv footer sibling-dimming hover */
+.footer-nav-dim:hover li a,
+.footer-nav-dim:hover li button {
+  opacity: 0.35;
+}
+
+.footer-nav-dim li a,
+.footer-nav-dim li button {
+  transition: opacity 0.3s cubic-bezier(0.5, 1, 0.89, 1), color 0.25s ease;
+}
+
+.footer-nav-dim li a:hover,
+.footer-nav-dim li button:hover {
+  opacity: 1 !important;
+}
+
+/* Monument.tv card organic faceted polygon pinch on hover */
+.card-clip-hover {
+  clip-path: polygon(
+    0% 0%,
+    25.6% 0%,
+    65% 0%,
+    100% 0%,
+    100% 32%,
+    100% 100%,
+    31.3% 100%,
+    0% 100%,
+    0% 66.7%
+  );
+  transition: clip-path 0.32s cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+.group:hover .card-clip-hover,
+.card-clip-hover:hover {
+  clip-path: polygon(
+    0% 0%,
+    25.6% 0.8%,
+    65% 3.2%,
+    100% 0%,
+    99% 32%,
+    100% 100%,
+    31.3% 97.6%,
+    0% 100%,
+    1% 66.7%
+  );
+}
+
+/* Monument.tv organic faceted circle mask for custom cursor & play button */
+.organic-circle-clip {
+  clip-path: polygon(
+    50% 0%,
+    78% 6%,
+    96% 28%,
+    100% 54%,
+    92% 81%,
+    71% 97%,
+    44% 100%,
+    18% 90%,
+    3% 68%,
+    0% 42%,
+    10% 18%,
+    28% 5%
+  );
+}
+
+/* Monument.tv Contact Drawer subtle organic jagged left edge */
+.contact-drawer-edge {
+  clip-path: polygon(
+    1.2% 0%,
+    100% 0%,
+    100% 100%,
+    0.8% 100%,
+    0% 72%,
+    1.4% 46%,
+    0.2% 20%
+  );
+}
+
+@media (max-width: 639px) {
+  .contact-drawer-edge {
+    clip-path: none;
+  }
+}
+
+/* Custom minimal scrollbar */
+::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+}
+html {
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
