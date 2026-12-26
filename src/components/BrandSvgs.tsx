@@ -1,57 +1,22 @@
 import type { SVGProps } from 'react';
 
 /**
- * Authentic geometric stacked monogram for CREATE Studios (`@notcreating`):
- * Bold blocky `CR` (top-left) and `AT` (bottom-left) united by a tall shared vertical `E`
- * spanning both rows on the right inside a framed square, resting over a clean lowercase
- * `studios` bar with underline (`viewBox="0 0 220 205"`).
+ * Exact, unaltered `@notcreating` CREATE Studios logo cropped directly from Instagram
+ * pinned Slide 1 (`p/DYH3yJPHwhB`). Displayed verbatim with zero vector alterations.
  */
 export function NotCreatingWordmark({
   className = '',
-  color = 'currentColor',
 }: {
   className?: string;
   color?: string;
 }) {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 220 205"
-      fill="none"
-      className={className}
-      aria-label="CREATE Studios"
-    >
-      {/* Top Row: C */}
-      <path d="M8 8h64v22H32v22h40v22H8V8z" fill={color} />
-      {/* Top Row: R */}
-      <path d="M80 8h60v36h-16l18 30h-24l-14-26v26H80V8zm24 17v9h14v-9h-14z" fill={color} />
-
-      {/* Bottom Row: A */}
-      <path d="M8 148 28 84h24l20 64H49l-4-13H35l-4 13H8zm29-39-2 12h10l-2-12h-6z" fill={color} />
-      {/* Bottom Row: T */}
-      <path d="M76 84h66v20h-21v44H97v-44H76V84z" fill={color} />
-
-      {/* Shared Tall Right-Side E Spanning Both Rows */}
-      <path d="M150 8h62v24h-38v28h32v24h-32v40h38v24h-62V8z" fill={color} />
-
-      {/* Crisp divider rule */}
-      <rect x="8" y="156" width="204" height="4" fill={color} />
-
-      {/* Lowercase `studios` geometric bar */}
-      <text
-        x="110"
-        y="186"
-        textAnchor="middle"
-        fill={color}
-        fontFamily="'neue-haas-grotesk-text', 'Plus Jakarta Sans', sans-serif"
-        fontWeight="700"
-        fontSize="30"
-        letterSpacing="0.2em"
-      >
-        studios
-      </text>
-      <rect x="28" y="196" width="164" height="4" fill={color} />
-    </svg>
+    <img
+      src={`${import.meta.env.BASE_URL}images/create-logo.png`}
+      alt="CREATE Studios"
+      draggable={false}
+      className={`block object-contain select-none ${className}`}
+    />
   );
 }
 

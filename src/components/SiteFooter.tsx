@@ -107,7 +107,7 @@ export function SiteFooter({
               type="button"
               onClick={() => onNavigate('/')}
               data-cursor="open"
-              className="w-full max-w-[430px] cursor-pointer text-left transition-opacity duration-300 hover:opacity-90 focus:outline-none"
+              className="w-full max-w-[340px] cursor-pointer text-left transition-opacity duration-300 hover:opacity-90 focus:outline-none"
               aria-label="CREATE Studios Home"
             >
               <NotCreatingWordmark color="#eee3d1" className="w-full h-auto" />

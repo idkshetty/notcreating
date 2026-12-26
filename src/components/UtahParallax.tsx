@@ -1,24 +1,24 @@
 const UTAH_LAYERS = [
   {
-    src: 'https://monument.tv/wp-content/uploads/2025/08/full-image.webp',
-    alt: 'Monument Valley canyon sky and horizon',
+    src: `${import.meta.env.BASE_URL}images/manipal-layer-0.webp`,
+    alt: 'Manipal End Point sunset overlooking the Swarna River valley and Western Ghats',
     cls: 'utah-layer-0',
     z: 1,
   },
   {
-    src: 'https://monument.tv/wp-content/uploads/2025/08/third-layer.webp',
+    src: `${import.meta.env.BASE_URL}images/manipal-layer-1.webp`,
     alt: '',
     cls: 'utah-layer-1',
     z: 2,
   },
   {
-    src: 'https://monument.tv/wp-content/uploads/2025/08/second-layer.webp',
+    src: `${import.meta.env.BASE_URL}images/manipal-layer-2.webp`,
     alt: '',
     cls: 'utah-layer-2',
     z: 3,
   },
   {
-    src: 'https://monument.tv/wp-content/uploads/2025/08/first-layer.webp',
+    src: `${import.meta.env.BASE_URL}images/manipal-layer-3.webp`,
     alt: '',
     cls: 'utah-layer-3',
     z: 4,

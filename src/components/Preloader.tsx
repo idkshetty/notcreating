@@ -260,7 +260,7 @@ export function Preloader({ isHome, onComplete }: PreloaderProps) {
       {/* Centered NOTCREATING wordmark in cream #eee3d1 that squishes along midline */}
       <div
         ref={logoWrapRef}
-        className="relative z-10 w-[180px] sm:w-[220px] md:w-[260px] opacity-0"
+        className="relative z-10 w-[160px] sm:w-[200px] md:w-[230px] opacity-0"
       >
         <NotCreatingWordmark color="#eee3d1" className="w-full h-auto" />
       </div>

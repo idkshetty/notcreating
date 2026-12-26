@@ -40,8 +40,13 @@ function isArticleSlug(s: string): s is ArticleSlug {
   return (ARTICLE_SLUGS as readonly string[]).includes(s);
 }
 
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 function parseRouteFromLocation(): PageRoute {
-  const path = window.location.pathname.replace(/\/$/, '') || '/';
+  const raw = window.location.pathname;
+  const stripped =
+    BASE && raw.toLowerCase().startsWith(BASE.toLowerCase()) ? raw.slice(BASE.length) : raw;
+  const path = stripped.replace(/\/$/, '') || '/';
   if (STATIC_ROUTES.includes(path as PageRoute)) {
     return path as PageRoute;
   }
@@ -87,7 +92,7 @@ function AppInner() {
       }
 
       const performSwap = () => {
-        window.history.pushState({}, '', nextRoute);
+        window.history.pushState({}, '', `${BASE}${nextRoute}`);
         setRoute(nextRoute);
         scrollTo(0, { immediate: true });
       };

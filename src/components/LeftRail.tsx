@@ -252,7 +252,7 @@ export function LeftRail({ menuOpen, ready, onToggleMenu, onNavigate }: LeftRail
             if (menuOpen) onToggleMenu();
             onNavigate('/');
           }}
-          className="relative z-10 w-[40px] cursor-pointer focus:outline-none"
+          className="relative z-10 w-[34px] cursor-pointer focus:outline-none"
           aria-label="CREATE Studios Home"
         >
           <NotCreatingWordmark color="#eee3d1" className="w-full h-auto" />

@@ -140,7 +140,7 @@ export const PageTransition = forwardRef<PageTransitionHandle>(function PageTran
           alwaysActive
           className="absolute inset-0 h-full w-full"
         />
-        <div ref={logoRef} className="relative z-10 w-[170px] md:w-[230px]">
+        <div ref={logoRef} className="relative z-10 w-[160px] sm:w-[200px] md:w-[230px]">
           <NotCreatingWordmark color="#eee3d1" className="w-full h-auto" />
         </div>
       </div>
