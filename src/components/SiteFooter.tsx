@@ -87,7 +87,7 @@ export function SiteFooter({
     >
       <div
         ref={innerRef}
-        className="nav-safe-pl relative flex h-screen w-full flex-col justify-between pr-6 pt-[74px] pb-6 md:pr-14 lg:py-14"
+        className="nav-safe-pl relative flex h-screen w-full flex-col justify-between pr-6 pt-[84px] pb-6 md:pr-14 lg:py-14"
       >
         <VectorGridCanvas
           color="rgba(238, 227, 209, 0.3)"

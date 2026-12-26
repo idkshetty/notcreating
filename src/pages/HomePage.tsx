@@ -2258,7 +2258,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
       {/* STAGE 6 — SHARED 3-BAND CONTACT STRIP */}
       <div
         ref={contactWrapRef}
-        className="relative z-[50] h-[315vh] -mb-[180vh] lg:h-[400vh] lg:-mb-[225vh] pointer-events-none"
+        className="relative z-[50] h-[308vh] -mb-[173vh] lg:h-[400vh] lg:-mb-[225vh] pointer-events-none"
       >
         <section
           ref={contactViewRef}
@@ -2278,7 +2278,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
       {/* STAGE 7 — SHARED FOOTER */}
       <div
         ref={footerWrapRef}
-        className="relative z-[58] h-[175vh] lg:h-[225vh] pointer-events-none"
+        className="relative z-[58] h-[185vh] lg:h-[225vh] pointer-events-none"
       >
         <div
           ref={footerViewRef}
