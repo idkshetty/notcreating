@@ -5,6 +5,7 @@ import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 interface LenisContextValue {
   scrollTo: (target: number | string | HTMLElement, options?: { duration?: number; immediate?: boolean; offset?: number }) => void;
@@ -48,9 +49,20 @@ export function LenisProvider({ children }: { children: ReactNode }) {
           1,
           Math.max(0, window.scrollY / Math.max(1, doc.scrollHeight - window.innerHeight)),
         );
+        if (!prefersReduced) ScrollTrigger.update();
+      };
+      let orientTimer = 0;
+      const onOrientationChange = () => {
+        window.clearTimeout(orientTimer);
+        orientTimer = window.setTimeout(() => ScrollTrigger.refresh(), 250);
       };
       window.addEventListener('scroll', onNativeScroll, { passive: true });
-      return () => window.removeEventListener('scroll', onNativeScroll);
+      window.addEventListener('orientationchange', onOrientationChange, { passive: true });
+      return () => {
+        window.removeEventListener('scroll', onNativeScroll);
+        window.removeEventListener('orientationchange', onOrientationChange);
+        window.clearTimeout(orientTimer);
+      };
     }
 
     const lenis = new Lenis({

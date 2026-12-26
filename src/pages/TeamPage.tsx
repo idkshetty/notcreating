@@ -99,24 +99,48 @@ export function TeamPage({ onNavigate, onOpenDrawer }: TeamPageProps) {
           tl.to(poly, { y4: 0, duration: 0.9, ease: 'quad.inOut' }, 0.15);
           tl.to(poly, { y5: 0, duration: 0.95, ease: 'quad.inOut' }, 0.2);
         });
-
-        if (restSectionRef.current) {
-          gsap.fromTo(
-            restSectionRef.current,
-            { clipPath: 'polygon(40% 25%, 60% 25%, 68% 50%, 60% 75%, 40% 75%, 32% 50%)' },
-            {
-              clipPath: 'polygon(0% 0%, 100% 0%, 100% 50%, 100% 100%, 0% 100%, 0% 50%)',
-              ease: 'quart.inOut',
-              scrollTrigger: {
-                trigger: restSectionRef.current,
-                start: 'top 95%',
-                end: 'top 25%',
-                scrub: 0.5,
-              },
-            },
-          );
-        }
       });
+
+      mm.add('(max-width: 1024px)', () => {
+        el.querySelectorAll<HTMLElement>('[data-mobile-team-portrait]').forEach((pEl) => {
+          const poly = { y1: 100, y2: 100, y3: 100, y4: 100, y5: 100 };
+          const apply = () => {
+            pEl.style.clipPath = `polygon(0% ${poly.y1}%, 16% ${poly.y2}%, 55% ${poly.y3}%, 79% ${poly.y4}%, 100% ${poly.y5}%, 100% 100%, 0% 100%)`;
+          };
+          apply();
+          const tl = gsap.timeline({
+            onUpdate: apply,
+            scrollTrigger: {
+              trigger: pEl,
+              start: 'top 95%',
+              end: 'top 35%',
+              scrub: 0.45,
+            },
+          });
+          tl.to(poly, { y1: 0, duration: 0.85, ease: 'quart.inOut' }, 0);
+          tl.to(poly, { y2: 0, duration: 0.78, ease: 'quad.inOut' }, 0.05);
+          tl.to(poly, { y3: 0, duration: 0.82, ease: 'quart.inOut' }, 0.1);
+          tl.to(poly, { y4: 0, duration: 0.9, ease: 'quart.inOut' }, 0.15);
+          tl.to(poly, { y5: 0, duration: 0.95, ease: 'quad.inOut' }, 0.2);
+        });
+      });
+
+      if (restSectionRef.current) {
+        gsap.fromTo(
+          restSectionRef.current,
+          { clipPath: 'polygon(40% 25%, 60% 25%, 68% 50%, 60% 75%, 40% 75%, 32% 50%)' },
+          {
+            clipPath: 'polygon(0% 0%, 100% 0%, 100% 50%, 100% 100%, 0% 100%, 0% 50%)',
+            ease: 'quart.inOut',
+            scrollTrigger: {
+              trigger: restSectionRef.current,
+              start: 'top 95%',
+              end: 'top 25%',
+              scrub: 0.5,
+            },
+          },
+        );
+      }
     }, el);
 
     return () => ctx.revert();
@@ -196,7 +220,7 @@ export function TeamPage({ onNavigate, onOpenDrawer }: TeamPageProps) {
                   className="absolute inset-0 h-full w-full opacity-80"
                 />
                 {member.image && (
-                  <div className="lg:hidden relative z-10 p-6">
+                  <div data-mobile-team-portrait className="lg:hidden relative z-10 p-6">
                     <img
                       src={member.image}
                       alt={member.name}
@@ -262,10 +286,10 @@ export function TeamPage({ onNavigate, onOpenDrawer }: TeamPageProps) {
           MEET THE REST OF THE TEAM MEMBERS
         </h2>
 
-        {/* Upper-center floating masked portrait reveal on row hover (only when member has photo) */}
+        {/* Upper-center floating masked portrait reveal on row hover/tap (only when member has photo) */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none hidden lg:block fixed left-1/2 top-[22vh] z-[25] -translate-x-1/2 w-[180px] aspect-[3/4] overflow-hidden shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`pointer-events-none fixed right-4 top-[76px] w-[112px] lg:left-1/2 lg:right-auto lg:top-[22vh] lg:-translate-x-1/2 lg:w-[180px] z-[25] aspect-[3/4] overflow-hidden shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             activeCrewPhoto ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
           }`}
         >
@@ -287,6 +311,7 @@ export function TeamPage({ onNavigate, onOpenDrawer }: TeamPageProps) {
                 key={person.name}
                 onMouseEnter={() => setHoveredCrew(idx)}
                 onMouseLeave={() => setHoveredCrew(null)}
+                onClick={() => setHoveredCrew(hoveredCrew === idx ? null : idx)}
                 className={`grid grid-cols-12 items-baseline gap-3 border-b border-[#eee3d1]/30 py-3 md:py-3.5 transition-all duration-200 cursor-pointer ${
                   active ? 'bg-[#ce1f1a]/25 text-white' : 'text-[#eee3d1]/92'
                 }`}

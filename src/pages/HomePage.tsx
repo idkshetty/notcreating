@@ -97,44 +97,44 @@ function UtahScene({
         className="absolute inset-0 h-full w-full"
         decorative={isBottomHalf}
       />
-      <div className="nav-safe-pl relative z-10 h-full min-h-screen w-full grid grid-cols-1 lg:grid-cols-12">
-        <div className="relative lg:col-span-4 flex items-center justify-center p-8 lg:p-6 min-h-[260px] lg:min-h-screen">
+      <div className="nav-safe-pl relative z-10 h-full w-full grid grid-cols-1 lg:grid-cols-12 content-between lg:content-normal pt-[74px] pb-6 px-5 lg:p-0">
+        <div className="relative lg:col-span-4 flex items-center justify-center p-2 lg:p-6 min-h-0 lg:min-h-screen">
           <div
             aria-hidden="true"
             className="about-vline hidden lg:block absolute right-0 top-0 bottom-0 w-px bg-[#eee3d1]/50 origin-top"
           />
           <div
             className="about-tilt-left lg:vertical-rl-flip font-display leading-[0.85] tracking-[-0.02em] text-[#eee3d1] text-center"
-            style={{ fontSize: 'clamp(3.8rem, min(11.5vw, 20vh), 11.25rem)' }}
+            style={{ fontSize: 'clamp(2.8rem, min(11.5vw, 20vh), 11.25rem)' }}
           >
             <span className="block">IMAGINED</span>
             <span className="block">IN MANIPAL</span>
           </div>
         </div>
 
-        <div className="lg:col-span-8 flex flex-col">
-          <div className="relative lg:h-[51%] flex items-end p-6 md:p-12 lg:p-14 min-h-[240px]">
+        <div className="lg:col-span-8 flex flex-col justify-end lg:justify-normal">
+          <div className="relative lg:h-[51%] flex items-end p-2 md:p-12 lg:p-14 min-h-0">
             <div
               aria-hidden="true"
               className="about-hline hidden lg:block absolute left-0 right-0 bottom-0 h-px bg-[#eee3d1]/50 origin-right"
             />
-            <h2 className="about-tilt-right font-editorial text-[clamp(2rem,3.3vw,3.1rem)] leading-[1.0] text-[#eee3d1] max-w-xl">
+            <h2 className="about-tilt-right font-editorial text-[clamp(1.65rem,3.3vw,3.1rem)] leading-[1.02] text-[#eee3d1] max-w-xl">
               Rooted in Manipal &amp; Udupi, we build brands that command attention and value.
             </h2>
           </div>
 
-          <div className="lg:h-[49%] grid grid-cols-1 md:grid-cols-2 items-end p-6 md:p-12 lg:p-14 gap-10 min-h-[260px]">
-            <div className="about-rise-el flex items-end">
+          <div className="lg:h-[49%] grid grid-cols-1 md:grid-cols-2 items-end p-2 md:p-12 lg:p-14 gap-5 lg:gap-10 min-h-0">
+            <div className="about-rise-el flex items-end order-2 md:order-1">
               <RectButton variant="cream" onClick={() => onNavigate('/about')}>
                 ABOUT CREATE
               </RectButton>
             </div>
-            <div className="about-rise-el flex flex-col items-start md:pr-10">
+            <div className="about-rise-el flex flex-col items-start md:pr-10 order-1 md:order-2">
               <CopyrightEmblem
                 color="#eee3d1"
-                className="w-[112px] h-[136px] md:w-[126px] md:h-[154px] mb-5"
+                className="w-16 h-20 md:w-[126px] md:h-[154px] mb-3 lg:mb-5"
               />
-              <p className="font-sans text-[0.95rem] md:text-[1.02rem] leading-[1.3] text-[#eee3d1]">
+              <p className="font-sans text-[0.88rem] md:text-[1.02rem] leading-[1.3] text-[#eee3d1]">
                 A weak brand makes a great business look ordinary. Strong brands command attention.
                 Strong brands command value. We don’t chase trends. We clear the whole maze.
               </p>
@@ -179,13 +179,15 @@ function TeamRosterRows({
               : undefined
           }
           onMouseEnter={interactive && onHoverMember ? () => onHoverMember(idx) : undefined}
-          className={`relative h-[48px] w-full flex items-center text-[#eee3d1] font-sans text-[22px] xl:text-[25px] leading-[1.0] ${
+          className={`relative h-[40px] lg:h-[48px] w-full flex items-center text-[#eee3d1] font-sans text-[14px] sm:text-[16px] lg:text-[22px] xl:text-[25px] leading-[1.0] ${
             interactive ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'
           }`}
         >
-          <span className="absolute left-[112px] tabular-nums">{m.num}</span>
-          <span className="absolute left-[50%] whitespace-nowrap">{m.name}</span>
-          <span className="absolute right-[75px] text-right whitespace-nowrap">{m.role}</span>
+          <span className="absolute left-5 lg:left-[112px] tabular-nums">{m.num}</span>
+          <span className="absolute left-[46px] lg:left-[50%] whitespace-nowrap">{m.name}</span>
+          <span className="absolute right-5 lg:right-[75px] max-w-[44%] truncate lg:max-w-none text-right whitespace-nowrap">
+            {m.role}
+          </span>
         </div>
       ))}
     </div>
@@ -213,6 +215,29 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
   const rightWedgeRef = useRef<HTMLDivElement | null>(null);
   const heroCopyRef = useRef<HTMLDivElement | null>(null);
   const heroMediaWrapRef = useRef<HTMLDivElement | null>(null);
+  const mobileHeroTopRef = useRef<HTMLDivElement | null>(null);
+  const mobileHeroBotRef = useRef<HTMLDivElement | null>(null);
+  const mobileHeroVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  const [isMobileViewport, setIsMobileViewport] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 1025,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobileViewport(e.matches);
+    setIsMobileViewport(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    const v = mobileHeroVideoRef.current;
+    if (!v || !isMobileViewport) return;
+    v.defaultMuted = true;
+    v.muted = true;
+    v.play().catch(() => {});
+  }, [isMobileViewport]);
 
   // Stage 2: Clients
   const clientsWrapRef = useRef<HTMLDivElement | null>(null);
@@ -1082,6 +1107,509 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
         }
       });
 
+      // ============================================================
+      // MOBILE (< 1025px) FULL 7-STAGE SCROLL CHOREOGRAPHY
+      // ============================================================
+      mm.add('(max-width: 1024px)', () => {
+        // STAGE 1: HERO — parting vermilion & crimson panels reveal full-bleed looping showreel
+        if (heroWrapRef.current && mobileHeroTopRef.current && mobileHeroBotRef.current) {
+          const mHero = gsap.timeline({
+            scrollTrigger: {
+              trigger: heroWrapRef.current,
+              start: 'top top',
+              end: () => `+=${window.innerHeight * 1.15}`,
+              scrub: 0.45,
+            },
+          });
+          mHero.to(mobileHeroTopRef.current, { yPercent: -108, duration: 1, ease: 'quad.inOut' }, 0);
+          mHero.to(mobileHeroBotRef.current, { yPercent: 108, duration: 1, ease: 'quad.inOut' }, 0);
+        }
+
+        // STAGE 2: CLIENTS — diagonal wipe, staircase title, exit scale/shade
+        if (clientsWrapRef.current && clientsInnerRef.current && clientsViewRef.current) {
+          const cPoly = { x1: 100, x2: 100 };
+          const applyC = () => {
+            if (!clientsInnerRef.current) return;
+            clientsInnerRef.current.style.clipPath = `polygon(${cPoly.x1}% 0%, 100% 0%, 100% 100%, ${cPoly.x2}% 100%)`;
+          };
+          applyC();
+
+          const cTl = gsap.timeline({
+            onUpdate: applyC,
+            scrollTrigger: {
+              trigger: clientsWrapRef.current,
+              start: 'top top',
+              end: () => `+=${window.innerHeight * 1.85}`,
+              scrub: 0.45,
+              onUpdate: (self) => {
+                if (!clientsViewRef.current) return;
+                clientsViewRef.current.style.pointerEvents = self.progress > 0.2 ? 'auto' : 'none';
+              },
+            },
+          });
+          cTl.to(cPoly, { x1: 0, duration: 0.85, ease: 'quad.inOut' }, 0);
+          cTl.to(cPoly, { x2: 0, duration: 1.0, ease: 'quart.inOut' }, 0);
+
+          const clientLines = clientsInnerRef.current.querySelectorAll<HTMLElement>(
+            '.clients-title-line',
+          );
+          if (clientLines.length) {
+            cTl.fromTo(
+              clientLines,
+              { x: () => window.innerWidth * 0.85 },
+              { x: 0, duration: 0.95, stagger: 0.08, ease: 'quad.inOut' },
+              0.04,
+            );
+          }
+          if (clientsRightRef.current) {
+            cTl.fromTo(
+              clientsRightRef.current,
+              { x: 60, opacity: 0 },
+              { x: 0, opacity: 1, duration: 0.85, ease: 'quart.out' },
+              0.42,
+            );
+          }
+
+          const cExit = gsap.timeline({
+            scrollTrigger: {
+              trigger: clientsWrapRef.current,
+              start: () => `top+=${window.innerHeight * 1.95} top`,
+              end: () => `+=${window.innerHeight * 1.0}`,
+              scrub: 0.45,
+            },
+          });
+          cExit.to(clientsInnerRef.current, { scale: 0.88, yPercent: -32, ease: 'quad.in' }, 0);
+          if (clientsShadeRef.current)
+            cExit.to(clientsShadeRef.current, { opacity: 0.75, ease: 'quad.in' }, 0);
+        }
+
+        // STAGE 3: IMAGINED IN MANIPAL — jagged rise, 4-layer parallax, horizontal split exit
+        if (aboutWrapRef.current && aboutRiseRef.current && aboutViewRef.current) {
+          const aPoly = { y1: 100, x2: 27.7, y2: 100, x3: 92.7, y3: 100, y4: 100 };
+          const applyA = () => {
+            if (!aboutRiseRef.current) return;
+            aboutRiseRef.current.style.clipPath = `polygon(0% ${aPoly.y1}%, ${aPoly.x2}% ${aPoly.y2}%, ${aPoly.x3}% ${aPoly.y3}%, 100% ${aPoly.y4}%, 100% 100%, 0% 100%)`;
+          };
+          applyA();
+
+          const aEnter = gsap.timeline({
+            onUpdate: applyA,
+            scrollTrigger: {
+              trigger: aboutWrapRef.current,
+              start: 'top top',
+              end: () => `+=${window.innerHeight * 1.95}`,
+              scrub: 0.45,
+              onUpdate: (self) => {
+                if (!aboutViewRef.current) return;
+                aboutViewRef.current.style.pointerEvents = self.progress > 0.3 ? 'auto' : 'none';
+              },
+            },
+          });
+          aEnter.to(aPoly, { y3: 0, duration: 0.9, ease: 'quart.inOut' }, 0);
+          aEnter.to(aPoly, { x3: 75, duration: 0.9, ease: 'quad.inOut' }, 0);
+          aEnter.to(aPoly, { y4: 0, duration: 0.8, ease: 'quad.inOut' }, 0.1);
+          aEnter.to(aPoly, { y2: 0, duration: 0.65, ease: 'quart.inOut' }, 0.25);
+          aEnter.to(aPoly, { x2: 10, duration: 0.9, ease: 'quart.inOut' }, 0);
+          aEnter.to(aPoly, { y1: 0, duration: 0.55, ease: 'quart.inOut' }, 0.38);
+
+          aEnter.fromTo(
+            aboutRiseRef.current.querySelectorAll('.utah-layer-0'),
+            { yPercent: 40 },
+            { yPercent: 0, duration: 1.25, ease: 'quart.inOut' },
+            0,
+          );
+          aEnter.fromTo(
+            aboutRiseRef.current.querySelectorAll('.utah-layer-1'),
+            { yPercent: 24 },
+            { yPercent: 0, duration: 1.25, ease: 'quart.inOut' },
+            0,
+          );
+          aEnter.fromTo(
+            aboutRiseRef.current.querySelectorAll('.utah-layer-2'),
+            { yPercent: 15 },
+            { yPercent: 0, duration: 1.25, ease: 'quart.inOut' },
+            0,
+          );
+          aEnter.fromTo(
+            aboutRiseRef.current.querySelectorAll('.utah-layer-3'),
+            { yPercent: 10 },
+            { yPercent: 0, duration: 1.25, ease: 'quart.inOut' },
+            0,
+          );
+
+          aEnter.fromTo(
+            aboutRiseRef.current.querySelectorAll('.about-tilt-left'),
+            { x: -140, rotate: -3, opacity: 0 },
+            { x: 0, rotate: 0, opacity: 1, duration: 0.85, ease: 'quad.out' },
+            0.85,
+          );
+          aEnter.fromTo(
+            aboutRiseRef.current.querySelectorAll('.about-tilt-right'),
+            { y: -60, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.8, ease: 'quad.out' },
+            0.9,
+          );
+          aEnter.fromTo(
+            aboutRiseRef.current.querySelectorAll('.about-rise-el'),
+            { y: 80, opacity: 0 },
+            { y: 0, opacity: 1, stagger: 0.08, duration: 0.8, ease: 'quad.out' },
+            0.95,
+          );
+
+          const aSplit = gsap.timeline({
+            scrollTrigger: {
+              trigger: aboutWrapRef.current,
+              start: () => `top+=${window.innerHeight * 2.2} top`,
+              end: () => `+=${window.innerHeight * 1.0}`,
+              scrub: 0.45,
+              onUpdate: (self) => {
+                if (!aboutViewRef.current) return;
+                if (self.progress > 0.15) aboutViewRef.current.style.pointerEvents = 'none';
+              },
+            },
+          });
+          if (aboutTopHalfRef.current && aboutBotHalfRef.current) {
+            aSplit.to(aboutTopHalfRef.current, { yPercent: -30, ease: 'quad.inOut' }, 0);
+            aSplit.to(aboutBotHalfRef.current, { yPercent: 30, ease: 'quad.inOut' }, 0);
+          }
+          if (aboutShadeRef.current)
+            aSplit.to(aboutShadeRef.current, { opacity: 0.25, ease: 'quad.in' }, 0);
+        }
+
+        // STAGE 4: TEAM — diamond tear, word spread, dual-layer spotlight & jagged portraits
+        if (teamWrapRef.current && teamInnerRef.current && teamViewRef.current) {
+          const dPoly = {
+            topL: 51,
+            topMid: 51,
+            topR: 51,
+            botL: 51,
+            botMid: 51,
+            botR: 51,
+            xTop: 45.6,
+            xBot: 43,
+          };
+          const applyDiamond = () => {
+            if (!teamInnerRef.current) return;
+            teamInnerRef.current.style.clipPath = `polygon(0% ${dPoly.topL}%, ${dPoly.xTop}% ${dPoly.topMid}%, 100% ${dPoly.topR}%, 100% ${dPoly.botR}%, ${dPoly.xBot}% ${dPoly.botMid}%, 0% ${dPoly.botL}%)`;
+          };
+          applyDiamond();
+
+          const tEnter = gsap.timeline({
+            onUpdate: applyDiamond,
+            scrollTrigger: {
+              trigger: teamWrapRef.current,
+              start: 'top top',
+              end: () => `+=${window.innerHeight * 0.95}`,
+              scrub: 0.45,
+              onUpdate: (self) => {
+                if (!teamViewRef.current) return;
+                teamViewRef.current.style.pointerEvents = self.progress > 0.35 ? 'auto' : 'none';
+              },
+            },
+          });
+          tEnter.to(dPoly, { topMid: 0, botMid: 100, duration: 0.72, ease: 'quart.inOut' }, 0);
+          tEnter.to(
+            dPoly,
+            { topL: 0, topR: 0, botL: 100, botR: 100, duration: 0.88, ease: 'quad.inOut' },
+            0.12,
+          );
+          tEnter.to(dPoly, { xTop: 35, xBot: 30, duration: 1.0, ease: 'quad.inOut' }, 0);
+
+          if (teamStackRef.current) {
+            tEnter.fromTo(
+              teamStackRef.current,
+              { scale: 0.85 },
+              { scale: 1, duration: 1.0, ease: 'quad.inOut' },
+              0,
+            );
+            const words = teamStackRef.current.querySelectorAll('.team-word');
+            words.forEach((wEl, i) => {
+              const offset = i - (words.length - 1) / 2;
+              const startY = offset < 0 ? 55 : offset > 0 ? -55 : 0;
+              tEnter.fromTo(
+                wEl,
+                { yPercent: startY },
+                { yPercent: 0, duration: 0.72, ease: 'quart.out' },
+                0.1 + Math.abs(offset) * 0.06,
+              );
+            });
+          }
+          if (teamBtnRef.current) {
+            tEnter.fromTo(
+              teamBtnRef.current,
+              { y: 40, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.55, ease: 'quad.out' },
+              0.42,
+            );
+          }
+
+          const rosterTracks = teamInnerRef.current.querySelectorAll<HTMLElement>(
+            '.team-roster-track',
+          );
+          if (rosterTracks.length) {
+            let lastZone = 'hidden';
+            const contentTl = gsap.timeline({
+              scrollTrigger: {
+                trigger: teamWrapRef.current,
+                start: () => `top+=${window.innerHeight * 0.85} top`,
+                end: () => `+=${window.innerHeight * 1.5}`,
+                scrub: 0.35,
+                onUpdate: (self) => {
+                  const p = self.progress;
+                  let zone = 'hidden';
+                  let nextIdx: number | null = null;
+
+                  if (p < 0.14) {
+                    zone = 'hidden';
+                  } else if (p <= 0.86) {
+                    const norm = Math.min(0.999, Math.max(0, (p - 0.14) / 0.72));
+                    nextIdx = Math.min(
+                      FEATURED_TEAM_HOME.length - 1,
+                      Math.floor(norm * FEATURED_TEAM_HOME.length),
+                    );
+                    zone = `idx:${nextIdx}`;
+                  } else {
+                    zone = 'exit';
+                  }
+
+                  if (zone === lastZone) return;
+                  const prevZone = lastZone;
+                  lastZone = zone;
+
+                  if (zone === 'hidden') {
+                    setPortraitState((prev) => ({
+                      activeIdx: null,
+                      prevIdx: null,
+                      phase: 'hidden',
+                      seq: prev.seq + 1,
+                    }));
+                  } else if (zone === 'exit') {
+                    setPortraitState((prev) => {
+                      if (prev.activeIdx === null) return prev;
+                      return {
+                        activeIdx: prev.activeIdx,
+                        prevIdx: prev.prevIdx,
+                        phase: 'exit',
+                        seq: prev.seq + 1,
+                      };
+                    });
+                  } else if (nextIdx !== null) {
+                    setPortraitState((prev) => {
+                      const wasHidden =
+                        prevZone === 'hidden' ||
+                        prevZone === 'exit' ||
+                        prev.activeIdx === null ||
+                        prev.phase === 'hidden' ||
+                        prev.phase === 'exit';
+                      if (wasHidden) {
+                        return {
+                          activeIdx: nextIdx,
+                          prevIdx: null,
+                          phase: 'enter',
+                          seq: prev.seq + 1,
+                        };
+                      }
+                      return {
+                        activeIdx: nextIdx,
+                        prevIdx: prev.activeIdx,
+                        phase: 'swap',
+                        seq: prev.seq + 1,
+                      };
+                    });
+                  }
+                },
+              },
+            });
+
+            contentTl.fromTo(
+              rosterTracks,
+              { y: () => window.innerHeight * 0.56 },
+              { y: 100, duration: 0.22, ease: 'none' },
+              0,
+            );
+            contentTl.to(rosterTracks, { y: -100, duration: 0.56, ease: 'none' }, 0.22);
+            contentTl.to(
+              rosterTracks,
+              { y: () => -(window.innerHeight * 0.56), duration: 0.22, ease: 'none' },
+              0.78,
+            );
+          }
+
+          const tExit = gsap.timeline({
+            scrollTrigger: {
+              trigger: teamWrapRef.current,
+              start: () => `top+=${window.innerHeight * 2.4} top`,
+              end: () => `+=${window.innerHeight * 1.0}`,
+              scrub: 0.45,
+            },
+          });
+          tExit.to(teamInnerRef.current, { scale: 0.88, yPercent: -32, ease: 'quad.in' }, 0);
+          if (teamShadeRef.current)
+            tExit.to(teamShadeRef.current, { opacity: 0.75, ease: 'quad.in' }, 0);
+        }
+
+        // STAGE 5: STORIES — 5-vertex jagged curtain rise, drop headline & card entrance
+        if (storiesWrapRef.current && storiesInnerRef.current && storiesViewRef.current) {
+          const sPoly = { y1: 100, y2: 100, y3: 100, y4: 100, y5: 100 };
+          const applyS = () => {
+            if (!storiesInnerRef.current) return;
+            storiesInnerRef.current.style.clipPath = `polygon(0% ${sPoly.y1}%, 25% ${sPoly.y2}%, 50% ${sPoly.y3}%, 75% ${sPoly.y4}%, 100% ${sPoly.y5}%, 100% 100%, 0% 100%)`;
+          };
+          applyS();
+
+          const sEnter = gsap.timeline({
+            onUpdate: applyS,
+            scrollTrigger: {
+              trigger: storiesWrapRef.current,
+              start: 'top top',
+              end: () => `+=${window.innerHeight * 1.3}`,
+              scrub: 0.45,
+              onUpdate: (self) => {
+                if (!storiesViewRef.current) return;
+                storiesViewRef.current.style.pointerEvents = self.progress > 0.4 ? 'auto' : 'none';
+              },
+            },
+          });
+          sEnter.to(sPoly, { y1: 0, duration: 0.85, ease: 'quart.inOut' }, 0);
+          sEnter.to(sPoly, { y2: 0, duration: 0.85, ease: 'quart.inOut' }, 0);
+          sEnter.to(sPoly, { y3: 0, duration: 0.75, ease: 'quart.inOut' }, 0.25);
+          sEnter.to(sPoly, { y4: 0, duration: 0.7, ease: 'quart.inOut' }, 0.38);
+          sEnter.to(sPoly, { y5: 0, duration: 0.6, ease: 'quart.inOut' }, 0.52);
+
+          sEnter.fromTo(
+            storiesInnerRef.current.querySelectorAll('.story-head-drop'),
+            { y: -44, rotate: -4, opacity: 0 },
+            { y: 0, rotate: 0, opacity: 1, stagger: -0.1, duration: 0.7, ease: 'quad.out' },
+            0.38,
+          );
+          sEnter.fromTo(
+            storiesInnerRef.current.querySelectorAll('.story-card-enter'),
+            { xPercent: 85, opacity: 0 },
+            { xPercent: 0, opacity: 1, stagger: 0.08, duration: 0.75, ease: 'quad.out' },
+            0.48,
+          );
+
+          const sExit = gsap.timeline({
+            scrollTrigger: {
+              trigger: storiesWrapRef.current,
+              start: () => `top+=${window.innerHeight * 1.7} top`,
+              end: () => `+=${window.innerHeight * 1.0}`,
+              scrub: 0.45,
+            },
+          });
+          sExit.to(storiesInnerRef.current, { scale: 0.88, yPercent: -32, ease: 'quad.in' }, 0);
+          if (storiesShadeRef.current)
+            sExit.to(storiesShadeRef.current, { opacity: 0.75, ease: 'quad.in' }, 0);
+        }
+
+        // STAGE 6: CONTACT STRIP — Venetian-blind collapsing deck rise + exit
+        if (contactWrapRef.current && contactInnerRef.current && contactViewRef.current) {
+          const bands = contactInnerRef.current.querySelectorAll<HTMLElement>('[data-contact-band]');
+          const cHeader = contactInnerRef.current.querySelector<HTMLElement>('[data-contact-header]');
+
+          const ctEnter = gsap.timeline({
+            scrollTrigger: {
+              trigger: contactWrapRef.current,
+              start: 'top top',
+              end: () => `+=${window.innerHeight * 1.0}`,
+              scrub: 0.45,
+              onUpdate: (self) => {
+                if (!contactViewRef.current) return;
+                contactViewRef.current.style.pointerEvents = self.progress > 0.25 ? 'auto' : 'none';
+              },
+            },
+          });
+          if (cHeader) {
+            ctEnter.fromTo(cHeader, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'quad.out' }, 0.35);
+          }
+          if (bands[0]) {
+            ctEnter.fromTo(
+              bands[0],
+              { y: () => window.innerHeight },
+              { y: 0, duration: 1, ease: 'quad.inOut' },
+              0,
+            );
+          }
+          if (bands[1]) {
+            ctEnter.fromTo(
+              bands[1],
+              { y: () => window.innerHeight * 0.6667 },
+              { y: 0, duration: 1, ease: 'quad.inOut' },
+              0,
+            );
+          }
+          if (bands[2]) {
+            ctEnter.fromTo(
+              bands[2],
+              { y: () => window.innerHeight * 0.3333 },
+              { y: 0, duration: 1, ease: 'quad.inOut' },
+              0,
+            );
+          }
+
+          const ctExit = gsap.timeline({
+            scrollTrigger: {
+              trigger: contactWrapRef.current,
+              start: () => `top+=${window.innerHeight * 1.35} top`,
+              end: () => `+=${window.innerHeight * 0.9}`,
+              scrub: 0.45,
+              onUpdate: (self) => {
+                if (self.progress > 0.85) setContactReset((n) => n + 1);
+              },
+            },
+          });
+          ctExit.to(contactInnerRef.current, { scale: 0.88, yPercent: -32, ease: 'quad.in' }, 0);
+          if (contactShadeRef.current)
+            ctExit.to(contactShadeRef.current, { opacity: 0.85, ease: 'quad.in' }, 0);
+        }
+
+        // STAGE 7: FOOTER — 4-vertex jagged curtain rise
+        if (footerWrapRef.current && footerViewRef.current) {
+          const fPoly = { y1: 100, y2: 100, y3: 100, y4: 100 };
+          const applyF = () => {
+            if (!footerViewRef.current) return;
+            footerViewRef.current.style.clipPath = `polygon(0% ${fPoly.y1}%, 33% ${fPoly.y2}%, 66% ${fPoly.y3}%, 100% ${fPoly.y4}%, 100% 100%, 0% 100%)`;
+          };
+          applyF();
+
+          const fEnter = gsap.timeline({
+            onUpdate: applyF,
+            scrollTrigger: {
+              trigger: footerWrapRef.current,
+              start: 'top top',
+              end: () => `+=${window.innerHeight * 0.72}`,
+              scrub: 0.45,
+              onUpdate: (self) => {
+                if (!footerViewRef.current) return;
+                footerViewRef.current.style.pointerEvents = self.progress > 0.4 ? 'auto' : 'none';
+              },
+            },
+          });
+          fEnter.to(fPoly, { y1: 0, duration: 0.85, ease: 'quad.inOut' }, 0);
+          fEnter.to(fPoly, { y2: 0, duration: 0.9, ease: 'quart.inOut' }, 0.06);
+          fEnter.to(fPoly, { y3: 0, duration: 0.82, ease: 'quad.inOut' }, 0.12);
+          fEnter.to(fPoly, { y4: 0, duration: 0.78, ease: 'quart.inOut' }, 0.18);
+
+          const fLogo = footerViewRef.current.querySelector('[data-footer-logo]');
+          const fNav = footerViewRef.current.querySelector('[data-footer-nav]');
+          const fMail = footerViewRef.current.querySelector('[data-footer-mail]');
+          const fCopy = footerViewRef.current.querySelector('[data-footer-copy]');
+          if (fLogo)
+            fEnter.fromTo(fLogo, { y: 70 }, { y: 0, duration: 0.85, ease: 'quad.out' }, 0.12);
+          if (fNav)
+            fEnter.fromTo(fNav, { y: 90 }, { y: 0, duration: 0.85, ease: 'quad.out' }, 0.16);
+          if (fMail)
+            fEnter.fromTo(fMail, { y: 55 }, { y: 0, duration: 0.8, ease: 'quad.out' }, 0.22);
+          if (fCopy)
+            fEnter.fromTo(
+              fCopy,
+              { y: 28, opacity: 0.3 },
+              { y: 0, opacity: 1, duration: 0.75, ease: 'quad.out' },
+              0.28,
+            );
+        }
+      });
+
       window.setTimeout(() => ScrollTrigger.refresh(), 120);
     }, root);
 
@@ -1112,15 +1640,15 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
 
   return (
     <div ref={rootRef} className="relative w-full bg-[#020202]">
-      {/* STAGE 1 — HERO (h=450vh, mb=-275vh -> net 175vh) */}
+      {/* STAGE 1 — HERO (mobile: 240vh -100vh -> 140vh, desktop: 450vh -275vh -> 175vh) */}
       <div
         ref={heroWrapRef}
-        className="relative z-10 h-auto lg:h-[450vh] lg:-mb-[275vh] pointer-events-none"
+        className="relative z-10 h-[240vh] -mb-[100vh] lg:h-[450vh] lg:-mb-[275vh] pointer-events-none"
       >
-        <section className="pointer-events-auto lg:sticky lg:top-0 min-h-screen lg:h-screen w-full overflow-hidden bg-[#120404]">
+        <section className="pointer-events-auto sticky top-0 h-screen w-full overflow-hidden bg-[#120404]">
           <div className="relative hidden lg:block h-full w-full">
             <div ref={heroMediaWrapRef} className="absolute inset-0">
-              <HeroReel />
+              {!isMobileViewport && <HeroReel />}
               <button
                 type="button"
                 onClick={openHeroVimeo}
@@ -1197,9 +1725,37 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
             </div>
           </div>
 
-          <div className="flex lg:hidden min-h-screen w-full flex-col bg-[#760000]">
+          <div className="relative flex lg:hidden h-full w-full flex-col bg-[#120404] overflow-hidden">
+            {/* Full-bleed background looping showreel revealed as top/bottom panels part */}
+            <div className="absolute inset-0">
+              {isMobileViewport && (
+                <video
+                  ref={mobileHeroVideoRef}
+                  src={MONUMENT_MEDIA.heroSizzleMp4}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                  className="h-full w-full object-cover"
+                />
+              )}
+              <button
+                type="button"
+                onClick={openHeroVimeo}
+                aria-label="Play CREATE Studios showreel"
+                className="absolute inset-0 bg-black/20 flex items-center justify-center cursor-pointer focus:outline-none"
+              >
+                <span className="organic-circle-clip flex h-20 w-20 items-center justify-center bg-[#f8a351] text-[#020202]">
+                  <PlayIcon className="w-6 h-6 ml-0.5" />
+                </span>
+              </button>
+            </div>
+
+            {/* Top vermilion wedge panel — slides upward on scroll */}
             <div
-              className="relative overflow-hidden bg-[#f85e34] px-5 pt-20 pb-12"
+              ref={mobileHeroTopRef}
+              className="relative z-10 h-[46%] overflow-hidden bg-[#f85e34] px-5 pt-[74px] pb-6 flex flex-col justify-between will-change-transform"
               style={{ clipPath: 'polygon(0% 0%, 100% 0%, 100% 88%, 0% 100%)' }}
             >
               <VectorGridCanvas
@@ -1207,55 +1763,49 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
                 alwaysActive
                 className="absolute inset-0 h-full w-full"
               />
-              <div className="relative z-10 flex flex-col gap-4">
-                <h1 className="font-display text-[clamp(3.6rem,16vw,6rem)] leading-[0.86] text-[#020202]">
-                  READY FOR
-                  <br />
-                  CREATE
-                  <br />
-                  STUDIOS?
-                </h1>
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={scrollToClients}
-                    aria-label="Scroll down"
-                    className="cursor-pointer p-1"
-                  >
-                    <BrutalistArrow direction="down" color="#020202" className="w-12 h-12" />
-                  </button>
-                </div>
+              <h1 className="relative z-10 font-display text-[clamp(3.2rem,14.5vw,5.4rem)] leading-[0.84] text-[#020202]">
+                <span className="block">
+                  <span className="splitext-clip">
+                    <span className="hero-split-part inline-block">READY</span>
+                  </span>
+                  <span>&nbsp;</span>
+                  <span className="splitext-clip">
+                    <span className="hero-split-part inline-block">FOR</span>
+                  </span>
+                </span>
+                <span className="block">
+                  <span className="splitext-clip">
+                    <span className="hero-split-part inline-block">CREATE</span>
+                  </span>
+                </span>
+                <span className="block">
+                  <span className="splitext-clip">
+                    <span className="hero-split-part inline-block">STUDIOS?</span>
+                  </span>
+                </span>
+              </h1>
+              <div className="relative z-10 flex justify-end mb-10">
+                <button
+                  type="button"
+                  onClick={scrollToClients}
+                  aria-label="Scroll down"
+                  className="hero-arrow-layer cursor-pointer p-1 will-change-transform"
+                >
+                  <BrutalistArrow direction="down" color="#020202" className="w-11 h-11" />
+                </button>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={openHeroVimeo}
-              aria-label="Play NotCreating showreel"
-              className="relative -mt-6 h-[40vh] min-h-[260px] w-full overflow-hidden bg-[#120404] cursor-pointer"
-              style={{ clipPath: 'polygon(0% 8%, 100% 0%, 100% 92%, 0% 100%)' }}
+            {/* Bottom deep crimson wedge panel — slides downward on scroll */}
+            <div
+              ref={mobileHeroBotRef}
+              className="relative z-10 mt-auto h-[34%] bg-[#760000] px-5 pt-9 pb-7 text-[#f85e34] flex flex-col justify-between will-change-transform"
+              style={{ clipPath: 'polygon(0% 12%, 100% 0%, 100% 100%, 0% 100%)' }}
             >
-              <video
-                src={MONUMENT_MEDIA.heroSizzleMp4}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
-                <span className="organic-circle-clip flex h-20 w-20 items-center justify-center bg-[#f8a351] text-[#020202]">
-                  <PlayIcon className="w-6 h-6 ml-0.5" />
-                </span>
-              </div>
-            </button>
-
-            <div className="flex-1 bg-[#760000] px-5 pt-8 pb-12 text-[#f85e34] flex flex-col justify-between gap-6">
-              <h2 className="font-editorial text-[clamp(1.9rem,8vw,2.6rem)] leading-[1.02]">
+              <h2 className="font-editorial text-[clamp(1.65rem,7.2vw,2.45rem)] leading-[1.02]">
                 Every brand has a story. Most just don’t know how to tell it.
               </h2>
-              <p className="font-sans text-base leading-[1.3]">
+              <p className="font-sans text-[15px] leading-[1.3]">
                 That’s where we come in. Branding, marketing, business automation systems, design
                 &amp; strategy.
               </p>
@@ -1264,25 +1814,24 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
         </section>
       </div>
 
-      {/* STAGE 2 — CLIENTS (h=650vh, mb=-250vh -> net 400vh) */}
+      {/* STAGE 2 — CLIENTS */}
       <div
         id="clients-section"
         ref={clientsWrapRef}
-        className="relative z-20 lg:h-[650vh] lg:-mb-[250vh] pointer-events-none"
+        className="relative z-20 h-[345vh] -mb-[145vh] lg:h-[650vh] lg:-mb-[250vh] pointer-events-none"
       >
         <section
           ref={clientsViewRef}
-          className="pointer-events-auto lg:sticky lg:top-0 lg:h-screen w-full overflow-hidden"
+          className="pointer-events-auto sticky top-0 h-screen w-full overflow-hidden bg-[#760000]"
         >
           <div
             ref={clientsInnerRef}
-            className="nav-safe-pl relative min-h-screen lg:h-screen w-full bg-[#760000] flex flex-col justify-between pr-6 pt-12 pb-2 md:pr-[75px] md:pt-[36px] overflow-hidden"
+            className="nav-safe-pl relative h-screen w-full bg-[#760000] flex flex-col justify-between pr-6 pt-[74px] pb-4 md:pr-[75px] lg:pt-[36px] lg:pb-2 overflow-hidden"
           >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start">
               <div className="lg:col-span-8">
                 <h2
-                  className="font-display leading-[0.85] tracking-[-0.02em] text-[#f85e34]"
-                  style={{ fontSize: 'min(13.8vw, 25vh)' }}
+                  className="font-display leading-[0.85] tracking-[-0.02em] text-[#f85e34] text-[clamp(3.1rem,13.5vw,5.2rem)] lg:text-[min(13.8vw,25vh)]"
                 >
                   <span className="clients-title-line inline-flex items-center gap-2 will-change-transform">
                     <span>MAJOR</span>
@@ -1376,20 +1925,20 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
         </section>
       </div>
 
-      {/* STAGE 3 — IMAGINED IN UTAH (z-[30], h=610vh, mb=-250vh -> net 360vh) */}
+      {/* STAGE 3 — IMAGINED IN MANIPAL */}
       <div
         ref={aboutWrapRef}
-        className="relative z-[30] lg:h-[610vh] lg:-mb-[250vh] pointer-events-none"
+        className="relative z-[30] h-[340vh] -mb-[115vh] lg:h-[610vh] lg:-mb-[250vh] pointer-events-none"
       >
         <section
           ref={aboutViewRef}
-          className="pointer-events-auto lg:sticky lg:top-0 lg:h-screen w-full overflow-hidden"
+          className="pointer-events-auto sticky top-0 h-screen w-full overflow-hidden"
         >
           <div
             ref={aboutRiseRef}
-            className="relative min-h-screen lg:h-screen w-full overflow-hidden"
+            className="relative h-screen w-full overflow-hidden"
           >
-            <div className="hidden lg:block relative h-full w-full">
+            <div className="relative h-full w-full">
               <div
                 ref={aboutTopHalfRef}
                 className="absolute inset-0 will-change-transform"
@@ -1405,9 +1954,6 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
                 <UtahScene onNavigate={onNavigate} isBottomHalf />
               </div>
             </div>
-            <div className="lg:hidden min-h-screen w-full">
-              <UtahScene onNavigate={onNavigate} />
-            </div>
             <div
               ref={aboutShadeRef}
               aria-hidden="true"
@@ -1417,24 +1963,23 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
         </section>
       </div>
 
-      {/* STAGE 4 — TEAM (z-[36], h=600vh, mb=-250vh -> net 350vh) */}
+      {/* STAGE 4 — TEAM */}
       <div
         ref={teamWrapRef}
-        className="relative z-[36] lg:h-[600vh] lg:-mb-[250vh] pointer-events-none"
+        className="relative z-[36] h-[360vh] -mb-[115vh] lg:h-[600vh] lg:-mb-[250vh] pointer-events-none"
       >
         <section
           ref={teamViewRef}
-          className="pointer-events-auto lg:sticky lg:top-0 lg:h-screen w-full overflow-hidden"
+          className="pointer-events-auto sticky top-0 h-screen w-full overflow-hidden"
         >
           <div
             ref={teamInnerRef}
-            className="relative min-h-screen lg:h-screen w-full bg-[#760000] overflow-hidden"
+            className="relative h-screen w-full bg-[#760000] overflow-hidden"
           >
-            <div className="relative z-[2] flex h-full min-h-screen w-full flex-col justify-between pl-6 lg:pl-[220px] pr-6 py-10 md:pr-14 md:py-10">
+            <div className="relative z-[2] flex h-full w-full flex-col justify-between pl-5 lg:pl-[220px] pr-5 pt-[74px] pb-8 md:pr-14 lg:py-10">
               <h2
                 ref={teamStackRef}
-                className="font-display text-[#020202] leading-[0.85] tracking-[-0.02em] origin-left my-auto"
-                style={{ fontSize: 'min(12.2vw, 20vh)' }}
+                className="font-display text-[#020202] leading-[0.85] tracking-[-0.02em] origin-left my-auto text-[min(18vw,13vh)] lg:text-[min(12.2vw,20vh)]"
               >
                 <span className="team-word block">GREAT</span>
                 <span className="team-word block">BRANDS</span>
@@ -1442,23 +1987,6 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
                 <span className="team-word block">GREAT</span>
                 <span className="team-word block">TEAMS</span>
               </h2>
-
-              <div className="lg:hidden my-6 space-y-2">
-                {FEATURED_TEAM_HOME.map((m) => (
-                  <button
-                    key={m.num}
-                    type="button"
-                    onClick={() => onNavigate('/team')}
-                    className="flex w-full items-baseline justify-between border-b border-[#eee3d1]/20 py-2 text-left text-[#eee3d1]"
-                  >
-                    <span className="font-sans text-sm">
-                      <span className="opacity-60 mr-3">{m.num}</span>
-                      <strong>{m.name}</strong>
-                    </span>
-                    <span className="font-sans text-xs opacity-75">{m.role}</span>
-                  </button>
-                ))}
-              </div>
             </div>
 
             {/* Pinned floating portrait with real 5-vertex jagged polygon enter/swap/exit wipes */}
@@ -1470,7 +1998,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
                 clipPath:
                   'polygon(0% 100%, 24% 100%, 52% 100%, 78% 100%, 100% 100%, 100% 100%, 0% 100%)',
               }}
-              className="hidden lg:block absolute left-[24%] top-1/2 -translate-y-1/2 z-[12] w-[242px] h-[314px] overflow-hidden bg-[#180808] cursor-pointer shadow-2xl will-change-[clip-path]"
+              className="block absolute left-1/2 -translate-x-1/2 top-[13vh] w-[144px] h-[184px] lg:left-[24%] lg:translate-x-0 lg:top-1/2 lg:-translate-y-1/2 lg:w-[242px] lg:h-[314px] z-[12] overflow-hidden bg-[#180808] cursor-pointer shadow-2xl will-change-[clip-path]"
             >
               {prevMember?.image && portraitState.phase === 'swap' && (
                 <img
@@ -1492,7 +2020,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
 
             {/* Dual-Layer Fixed Center Spotlight Roster (Layer 1: dimmed base 0.52) */}
             <div
-              className="hidden lg:flex items-center absolute inset-0 z-[15] opacity-[0.52] pointer-events-none overflow-hidden"
+              className="flex items-center absolute inset-0 z-[15] opacity-[0.52] pointer-events-none overflow-hidden"
             >
               <TeamRosterRows
                 interactive
@@ -1501,11 +2029,10 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
               />
             </div>
 
-            {/* Dual-Layer Fixed Center Spotlight Roster (Layer 2: bright 1.0 clipped to fixed 44px center band!) */}
+            {/* Dual-Layer Fixed Center Spotlight Roster (Layer 2: bright 1.0 clipped to fixed center band!) */}
             <div
               aria-hidden="true"
-              className="hidden lg:flex items-center absolute inset-0 z-[16] pointer-events-none overflow-hidden"
-              style={{ clipPath: 'inset(calc(50% - 24px) 0% calc(50% - 24px) 0%)' }}
+              className="team-spotlight-clip flex items-center absolute inset-0 z-[16] pointer-events-none overflow-hidden"
             >
               <TeamRosterRows onNavigate={onNavigate} />
             </div>
@@ -1513,7 +2040,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
             {/* GET TO KNOW THE TEAM button aligned razor-sharp at left-[50%] above roster layers */}
             <div
               ref={teamBtnRef}
-              className="relative z-[25] pb-8 lg:pb-0 lg:absolute lg:bottom-[28px] lg:left-[50%] flex justify-center lg:block"
+              className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[25] lg:bottom-[28px] lg:translate-x-0 lg:left-[50%] whitespace-nowrap"
             >
               <RectButton variant="black" onClick={() => onNavigate('/team')}>
                 GET TO KNOW THE TEAM
@@ -1529,60 +2056,61 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
         </section>
       </div>
 
-      {/* STAGE 5 — STORIES (z-[42], h=510vh, mb=-275vh -> net 235vh) */}
+      {/* STAGE 5 — STORIES */}
       <div
         ref={storiesWrapRef}
-        className="relative z-[42] lg:h-[510vh] lg:-mb-[275vh] pointer-events-none"
+        className="relative z-[42] h-[280vh] -mb-[110vh] lg:h-[510vh] lg:-mb-[275vh] pointer-events-none"
       >
         <section
           ref={storiesViewRef}
-          className="pointer-events-auto lg:sticky lg:top-0 lg:h-screen w-full overflow-hidden"
+          className="pointer-events-auto sticky top-0 h-screen w-full overflow-hidden"
         >
           <div
             ref={storiesInnerRef}
-            className="relative min-h-screen lg:h-screen w-full bg-[#eee3d1] text-[#020202] flex flex-col justify-between overflow-hidden"
+            className="relative h-screen w-full bg-[#eee3d1] text-[#020202] flex flex-col justify-between overflow-hidden"
           >
-            <div className="nav-safe-pl pr-6 pt-8 pb-5 md:pr-[75px] md:pt-8 md:pb-6">
+            <div className="nav-safe-pl pr-6 pt-[74px] pb-3 md:pr-[75px] lg:pt-8 lg:pb-6">
               <h2
-                className="font-display leading-[0.85] tracking-[-0.02em] text-[#020202]"
-                style={{ fontSize: 'min(12.5vw, 20vh)' }}
+                className="font-display leading-[0.85] tracking-[-0.02em] text-[#020202] text-[clamp(2.8rem,12.5vw,4.8rem)] lg:text-[min(12.5vw,20vh)]"
               >
                 <span className="story-head-drop block origin-left">BIG IDEAS.</span>
-                <span className="mt-2 flex flex-wrap items-center gap-6 md:gap-10">
-                  <span className="story-head-drop inline-block origin-left">
+                <span className="mt-1.5 lg:mt-2 flex flex-nowrap lg:flex-wrap items-center gap-3 sm:gap-6 md:gap-10">
+                  <span className="story-head-drop inline-block origin-left shrink-0">
                     <EditorialEyeIcon
                       color="#3b758b"
-                      className="w-[140px] h-[80px] sm:w-[190px] sm:h-[108px] md:w-[248px] md:h-[141px]"
+                      className="w-[86px] h-[49px] sm:w-[190px] sm:h-[108px] md:w-[248px] md:h-[141px]"
                     />
                   </span>
-                  <span className="story-head-drop inline-block origin-left">BIG IMPACT.</span>
+                  <span className="story-head-drop inline-block origin-left whitespace-nowrap">
+                    BIG IMPACT.
+                  </span>
                 </span>
               </h2>
             </div>
 
-            <div className="relative flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0">
+            <div className="relative flex-1 flex flex-col lg:grid lg:grid-cols-12 min-h-0">
               <div
                 ref={storiesHLineRef}
                 aria-hidden="true"
                 className="hidden lg:block absolute inset-x-0 top-0 h-px bg-[#3b758b]/60 origin-left"
               />
-              <div className="nav-safe-pl relative lg:col-span-4 flex flex-col justify-between pr-6 py-6 md:py-10 border-t lg:border-t-0 border-[#3b758b]/30">
+              <div className="nav-safe-pl relative lg:col-span-4 flex flex-col justify-between pr-6 py-4 lg:py-10 border-t lg:border-t-0 border-[#3b758b]/30">
                 <div
                   ref={storiesVLineRef}
                   aria-hidden="true"
                   className="hidden lg:block absolute right-0 top-0 bottom-0 w-px bg-[#3b758b]/60 origin-bottom"
                 />
                 <div>
-                  <h3 className="font-editorial text-[clamp(1.9rem,2.8vw,2.6rem)] leading-[1.0] text-[#020202]">
+                  <h3 className="font-editorial text-[clamp(1.65rem,2.8vw,2.6rem)] leading-[1.0] text-[#020202]">
                     The latest at
                     <br />
                     CREATE
                   </h3>
-                  <p className="font-sans text-[16.5px] leading-[1.2] text-[#020202]/80 mt-4 max-w-xs">
+                  <p className="font-sans text-[14.5px] lg:text-[16.5px] leading-[1.2] text-[#020202]/80 mt-2.5 lg:mt-4 max-w-xs">
                     Client drops, behind-the-scenes reels, and brand strategy notes.
                   </p>
                 </div>
-                <div className="mt-8">
+                <div className="mt-4 lg:mt-8">
                   <RectButton variant="teal" onClick={() => onNavigate('/press')}>
                     READ JOURNAL
                   </RectButton>
@@ -1590,7 +2118,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
               </div>
 
               {/* Horizontally scrollable & draggable strip showing ~2.5 cards peeking right */}
-              <div className="lg:col-span-8 flex items-center py-6 md:py-10 pl-6 md:pl-12 overflow-hidden">
+              <div className="flex-1 lg:flex-none lg:col-span-8 flex items-center py-4 lg:py-10 pl-5 lg:pl-12 overflow-hidden">
                 <div
                   ref={storiesScrollRef}
                   onMouseDown={(e) => {
@@ -1617,7 +2145,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
                   onMouseLeave={() => {
                     dragStateRef.current.active = false;
                   }}
-                  className="flex gap-9 overflow-x-auto pr-12 pb-2 select-none cursor-grab active:cursor-grabbing"
+                  className="flex gap-6 lg:gap-9 overflow-x-auto pr-8 lg:pr-12 pb-2 select-none cursor-grab active:cursor-grabbing"
                   style={{ scrollbarWidth: 'none' }}
                 >
                   {HOME_STORIES.map((story) => (
@@ -1628,9 +2156,9 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
                         if (dragStateRef.current.moved) return;
                         onNavigate(`/${story.slug}`);
                       }}
-                      className="story-card-enter group shrink-0 w-[82%] sm:w-[46vh] cursor-pointer flex flex-col"
+                      className="story-card-enter group shrink-0 w-[66vw] sm:w-[46vh] cursor-pointer flex flex-col"
                     >
-                      <div className="card-clip-hover aspect-[539/368] w-full overflow-hidden bg-[#120404]">
+                      <div className="card-clip-hover aspect-[16/10] lg:aspect-[539/368] w-full overflow-hidden bg-[#120404]">
                         <img
                           src={story.cardImage}
                           alt={story.title}
@@ -1638,10 +2166,10 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
                           className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.5,1,0.89,1)] group-hover:scale-105"
                         />
                       </div>
-                      <h4 className="underline-hover font-display text-[27px] leading-[0.85] text-[#020202] mt-5 group-hover:text-[#760000] transition-colors">
+                      <h4 className="underline-hover font-display text-[20px] lg:text-[27px] leading-[0.88] lg:leading-[0.85] text-[#020202] mt-3 lg:mt-5 group-hover:text-[#760000] transition-colors">
                         <span>{story.title}</span>
                       </h4>
-                      <div className="mt-7 font-sans text-[16.5px] font-normal tracking-[-0.02em] text-[#020202]/75">
+                      <div className="mt-2 lg:mt-7 font-sans text-[13.5px] lg:text-[16.5px] font-normal tracking-[-0.02em] text-[#020202]/75">
                         {story.date}
                       </div>
                     </article>
@@ -1658,14 +2186,14 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
         </section>
       </div>
 
-      {/* STAGE 6 — SHARED 3-BAND CONTACT STRIP (z-[50], h=400vh, mb=-225vh -> net 175vh) */}
+      {/* STAGE 6 — SHARED 3-BAND CONTACT STRIP */}
       <div
         ref={contactWrapRef}
-        className="relative z-[50] lg:h-[400vh] lg:-mb-[225vh] pointer-events-none"
+        className="relative z-[50] h-[240vh] -mb-[105vh] lg:h-[400vh] lg:-mb-[225vh] pointer-events-none"
       >
         <section
           ref={contactViewRef}
-          className="pointer-events-auto lg:sticky lg:top-0 lg:h-screen w-full overflow-hidden"
+          className="pointer-events-auto sticky top-0 h-screen w-full overflow-hidden"
         >
           <div ref={contactInnerRef} className="relative h-full w-full overflow-hidden">
             <ContactStrip onOpenDrawer={onOpenDrawer} resetSignal={contactReset} disableSelfScroll />
@@ -1678,14 +2206,14 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
         </section>
       </div>
 
-      {/* STAGE 7 — SHARED FOOTER (z-[58], h=225vh, mb=0 -> maxScroll 1820vh) */}
+      {/* STAGE 7 — SHARED FOOTER */}
       <div
         ref={footerWrapRef}
-        className="relative z-[58] lg:h-[225vh] pointer-events-none"
+        className="relative z-[58] h-[175vh] lg:h-[225vh] pointer-events-none"
       >
         <div
           ref={footerViewRef}
-          className="pointer-events-auto lg:sticky lg:top-0 lg:h-screen w-full overflow-hidden"
+          className="pointer-events-auto sticky top-0 h-screen w-full overflow-hidden"
         >
           <SiteFooter onNavigate={onNavigate} currentRoute="/" disableSelfScroll />
         </div>

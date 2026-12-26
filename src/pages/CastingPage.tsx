@@ -1,3 +1,6 @@
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { BrutalistArrow } from '../components/BrandSvgs';
 import { VectorGridCanvas } from '../components/VectorGridCanvas';
 import { RectButton } from '../components/RectButton';
@@ -5,16 +8,71 @@ import { ContactStrip } from '../components/ContactStrip';
 import { SiteFooter } from '../components/SiteFooter';
 import { CASTING_SHOWS, type DrawerIndex, type PageRoute } from '../data/monumentData';
 
+gsap.registerPlugin(ScrollTrigger);
+
 interface CastingPageProps {
   onNavigate: (route: PageRoute) => void;
   onOpenDrawer: (idx: DrawerIndex) => void;
 }
 
 export function CastingPage({ onNavigate, onOpenDrawer }: CastingPageProps) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const arrowRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      if (arrowRef.current) {
+        gsap.fromTo(
+          arrowRef.current,
+          { clipPath: 'inset(0% 0% 100% 0%)' },
+          { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.85, ease: 'quart.out', delay: 0.45 },
+        );
+        gsap.to(arrowRef.current, {
+          yPercent: 105,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: el.querySelector('[data-casting-hero]'),
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+
+      el.querySelectorAll<HTMLElement>('[data-casting-img]').forEach((imgWrap) => {
+        const poly = { y1: 100, y2: 100, y3: 100, y4: 100 };
+        const apply = () => {
+          imgWrap.style.clipPath = `polygon(0% ${poly.y1}%, 30% ${poly.y2}%, 70% ${poly.y3}%, 100% ${poly.y4}%, 100% 100%, 0% 100%)`;
+        };
+        apply();
+        const tl = gsap.timeline({
+          onUpdate: apply,
+          scrollTrigger: {
+            trigger: imgWrap,
+            start: 'top 94%',
+            end: 'top 25%',
+            scrub: 0.5,
+          },
+        });
+        tl.to(poly, { y1: 0, duration: 0.85, ease: 'quart.inOut' }, 0);
+        tl.to(poly, { y2: 0, duration: 0.9, ease: 'quad.inOut' }, 0.06);
+        tl.to(poly, { y3: 0, duration: 0.82, ease: 'quart.inOut' }, 0.12);
+        tl.to(poly, { y4: 0, duration: 0.78, ease: 'quad.inOut' }, 0.18);
+      });
+    }, el);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <div className="w-full bg-[#eee3d1]">
+    <div ref={rootRef} className="w-full bg-[#eee3d1]">
       {/* Hero */}
       <section
+        data-casting-hero
         data-hud-tone="light"
         className="nav-safe-pl relative min-h-screen w-full overflow-hidden bg-[#760000] text-[#f85e34] flex flex-col justify-between pr-6 pt-24 pb-10 md:pr-14 md:py-14"
       >
@@ -30,11 +88,13 @@ export function CastingPage({ onNavigate, onOpenDrawer }: CastingPageProps) {
             <span className="block md:text-center">CREATORS</span>
           </h1>
           <div className="mt-6 flex flex-wrap items-center gap-6 md:gap-10 md:pl-[14vw]">
-            <BrutalistArrow
-              direction="down"
-              color="#f85e34"
-              className="w-16 h-16 md:w-24 md:h-24 shrink-0"
-            />
+            <div ref={arrowRef} className="shrink-0">
+              <BrutalistArrow
+                direction="down"
+                color="#f85e34"
+                className="w-16 h-16 md:w-24 md:h-24 shrink-0"
+              />
+            </div>
             <p className="font-editorial text-[clamp(1.8rem,3.2vw,3rem)] leading-[1.0]">
               ...the bold, the brilliant, the restless
             </p>
@@ -70,7 +130,7 @@ export function CastingPage({ onNavigate, onOpenDrawer }: CastingPageProps) {
         <div className="divide-y divide-[#020202]/20">
           {CASTING_SHOWS.map((show) => (
             <div key={show.id} className="grid grid-cols-1 lg:grid-cols-12 min-h-[75vh]">
-              <div className="lg:col-span-6 relative overflow-hidden min-h-[360px] bg-[#140505]">
+              <div data-casting-img className="lg:col-span-6 relative overflow-hidden min-h-[360px] bg-[#140505]">
                 <img
                   src={show.image}
                   alt={show.title}

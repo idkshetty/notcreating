@@ -134,6 +134,16 @@ body {
   transform: rotate(180deg);
 }
 
+/* Responsive Team center spotlight band matching 40px mobile rows and 48px desktop rows */
+.team-spotlight-clip {
+  clip-path: inset(calc(50% - 20px) 0% calc(50% - 20px) 0%);
+}
+@media (min-width: 1025px) {
+  .team-spotlight-clip {
+    clip-path: inset(calc(50% - 24px) 0% calc(50% - 24px) 0%);
+  }
+}
+
 /* Client marquee */
 @keyframes marquee-scroll {
   0% {

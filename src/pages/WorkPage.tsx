@@ -43,37 +43,34 @@ export function WorkPage({ onNavigate, onOpenDrawer, onOpenVimeo }: WorkPageProp
         { yPercent: 0, duration: 0.85, stagger: 0.04, ease: 'quart.out', delay: 0.3 },
       );
 
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 1025px)', () => {
-        el.querySelectorAll<HTMLElement>('[data-trailer-card]').forEach((card) => {
-          const poly = { y1: 100, y2: 100, y3: 100, y4: 100 };
-          const apply = () => {
-            card.style.clipPath = `polygon(0% ${poly.y1}%, 30% ${poly.y2}%, 70% ${poly.y3}%, 100% ${poly.y4}%, 100% 100%, 0% 100%)`;
-          };
-          apply();
+      el.querySelectorAll<HTMLElement>('[data-trailer-card]').forEach((card) => {
+        const poly = { y1: 100, y2: 100, y3: 100, y4: 100 };
+        const apply = () => {
+          card.style.clipPath = `polygon(0% ${poly.y1}%, 30% ${poly.y2}%, 70% ${poly.y3}%, 100% ${poly.y4}%, 100% 100%, 0% 100%)`;
+        };
+        apply();
 
-          const tl = gsap.timeline({
-            onUpdate: apply,
-            scrollTrigger: {
-              trigger: card.parentElement,
-              start: 'top 96%',
-              end: 'top 8%',
-              scrub: 0.5,
-            },
-          });
-          tl.to(poly, { y1: 0, duration: 0.85, ease: 'quart.inOut' }, 0);
-          tl.to(poly, { y2: 0, duration: 0.9, ease: 'quad.inOut' }, 0.06);
-          tl.to(poly, { y3: 0, duration: 0.82, ease: 'quart.inOut' }, 0.12);
-          tl.to(poly, { y4: 0, duration: 0.78, ease: 'quad.inOut' }, 0.18);
-          const bg = card.querySelector('video');
-          if (bg)
-            tl.fromTo(
-              bg,
-              { yPercent: 14, scale: 1.08 },
-              { yPercent: 0, scale: 1.01, duration: 1, ease: 'quart.out' },
-              0,
-            );
+        const tl = gsap.timeline({
+          onUpdate: apply,
+          scrollTrigger: {
+            trigger: card.parentElement,
+            start: 'top 96%',
+            end: 'top 8%',
+            scrub: 0.5,
+          },
         });
+        tl.to(poly, { y1: 0, duration: 0.85, ease: 'quart.inOut' }, 0);
+        tl.to(poly, { y2: 0, duration: 0.9, ease: 'quad.inOut' }, 0.06);
+        tl.to(poly, { y3: 0, duration: 0.82, ease: 'quart.inOut' }, 0.12);
+        tl.to(poly, { y4: 0, duration: 0.78, ease: 'quad.inOut' }, 0.18);
+        const bg = card.querySelector('video');
+        if (bg)
+          tl.fromTo(
+            bg,
+            { yPercent: 14, scale: 1.08 },
+            { yPercent: 0, scale: 1.01, duration: 1, ease: 'quart.out' },
+            0,
+          );
       });
     }, el);
 
@@ -111,12 +108,12 @@ export function WorkPage({ onNavigate, onOpenDrawer, onOpenVimeo }: WorkPageProp
         {WORK_TRAILERS.map((tr, i) => (
           <div
             key={tr.id}
-            className={`relative lg:h-[135vh] ${i > 0 ? 'lg:-mt-[30vh]' : ''}`}
+            className={`relative h-[125vh] lg:h-[135vh] ${i > 0 ? '-mt-[20vh] lg:-mt-[30vh]' : ''}`}
             style={{ zIndex: i + 2 }}
           >
             <div
               data-trailer-card
-              className="lg:sticky lg:top-0 relative min-h-screen lg:h-screen w-full overflow-hidden bg-[#1b0404] flex flex-col"
+              className="sticky top-0 relative h-screen w-full overflow-hidden bg-[#1b0404] flex flex-col"
             >
               <video
                 src={tr.videoMp4}
@@ -135,8 +132,8 @@ export function WorkPage({ onNavigate, onOpenDrawer, onOpenVimeo }: WorkPageProp
                 }}
               />
 
-              {/* Top ~60% open cinema space */}
-              <div className="relative z-10 h-[52vh] lg:h-[58%] w-full flex items-start justify-end p-6 pt-20 lg:pt-8 md:p-12 pr-14">
+              {/* Top cinema space */}
+              <div className="relative z-10 h-[38%] lg:h-[58%] w-full flex items-start justify-end p-6 pt-20 lg:pt-8 md:p-12 pr-14">
                 <span className="font-sans text-xs font-medium uppercase tracking-[0.2em] text-[#eee3d1]/75">
                   {tr.network}
                 </span>

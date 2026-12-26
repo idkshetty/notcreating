@@ -189,10 +189,10 @@ export function VectorGridCanvas({
       }
     };
 
-    const onPointerMove = (e: PointerEvent) => {
+    const updatePointer = (clientX: number, clientY: number) => {
       const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
       if (!mouse.inside) {
         mouse.sx = mouse.lx = x;
         mouse.sy = mouse.ly = y;
@@ -200,10 +200,23 @@ export function VectorGridCanvas({
       mouse.x = x;
       mouse.y = y;
       mouse.inside =
-        e.clientX >= rect.left - 80 &&
-        e.clientX <= rect.right + 80 &&
-        e.clientY >= rect.top - 80 &&
-        e.clientY <= rect.bottom + 80;
+        clientX >= rect.left - 80 &&
+        clientX <= rect.right + 80 &&
+        clientY >= rect.top - 80 &&
+        clientY <= rect.bottom + 80;
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      updatePointer(e.clientX, e.clientY);
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) updatePointer(t.clientX, t.clientY);
+    };
+
+    const onTouchEnd = () => {
+      mouse.inside = false;
     };
 
     const onResize = () => {
@@ -225,6 +238,9 @@ export function VectorGridCanvas({
     io.observe(canvas);
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
     if (!prefersReduced) {
       rafId = window.requestAnimationFrame(tick);
@@ -233,6 +249,9 @@ export function VectorGridCanvas({
     return () => {
       io.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
       window.removeEventListener('resize', onResize);
       if (rafId) window.cancelAnimationFrame(rafId);
     };

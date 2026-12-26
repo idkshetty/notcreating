@@ -42,41 +42,38 @@ export function SiteFooter({
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 1025px)', () => {
-        const poly = { y1: 100, y2: 100, y3: 100, y4: 100 };
-        const apply = () => {
-          inner.style.clipPath = `polygon(0% ${poly.y1}%, 33% ${poly.y2}%, 66% ${poly.y3}%, 100% ${poly.y4}%, 100% 100%, 0% 100%)`;
-        };
-        apply();
+      const poly = { y1: 100, y2: 100, y3: 100, y4: 100 };
+      const apply = () => {
+        inner.style.clipPath = `polygon(0% ${poly.y1}%, 33% ${poly.y2}%, 66% ${poly.y3}%, 100% ${poly.y4}%, 100% 100%, 0% 100%)`;
+      };
+      apply();
 
-        const tl = gsap.timeline({
-          onUpdate: apply,
-          scrollTrigger: {
-            trigger: footer,
-            start: 'top 95%',
-            end: 'top 10%',
-            scrub: 0.6,
-          },
-        });
-        tl.to(poly, { y1: 0, duration: 0.85, ease: 'quad.inOut' }, 0);
-        tl.to(poly, { y2: 0, duration: 0.9, ease: 'quart.inOut' }, 0.06);
-        tl.to(poly, { y3: 0, duration: 0.82, ease: 'quad.inOut' }, 0.12);
-        tl.to(poly, { y4: 0, duration: 0.78, ease: 'quart.inOut' }, 0.18);
-        if (logoRef.current)
-          tl.fromTo(logoRef.current, { y: 90 }, { y: 0, duration: 0.9, ease: 'quad.out' }, 0.12);
-        if (navRef.current)
-          tl.fromTo(navRef.current, { y: 120 }, { y: 0, duration: 0.9, ease: 'quad.out' }, 0.16);
-        if (mailRef.current)
-          tl.fromTo(mailRef.current, { y: 70 }, { y: 0, duration: 0.85, ease: 'quad.out' }, 0.2);
-        if (copyRef.current)
-          tl.fromTo(
-            copyRef.current,
-            { y: 36, opacity: 0.3 },
-            { y: 0, opacity: 1, duration: 0.8, ease: 'quad.out' },
-            0.24,
-          );
+      const tl = gsap.timeline({
+        onUpdate: apply,
+        scrollTrigger: {
+          trigger: footer,
+          start: 'top 95%',
+          end: 'top 10%',
+          scrub: 0.6,
+        },
       });
+      tl.to(poly, { y1: 0, duration: 0.85, ease: 'quad.inOut' }, 0);
+      tl.to(poly, { y2: 0, duration: 0.9, ease: 'quart.inOut' }, 0.06);
+      tl.to(poly, { y3: 0, duration: 0.82, ease: 'quad.inOut' }, 0.12);
+      tl.to(poly, { y4: 0, duration: 0.78, ease: 'quart.inOut' }, 0.18);
+      if (logoRef.current)
+        tl.fromTo(logoRef.current, { y: 90 }, { y: 0, duration: 0.9, ease: 'quad.out' }, 0.12);
+      if (navRef.current)
+        tl.fromTo(navRef.current, { y: 120 }, { y: 0, duration: 0.9, ease: 'quad.out' }, 0.16);
+      if (mailRef.current)
+        tl.fromTo(mailRef.current, { y: 70 }, { y: 0, duration: 0.85, ease: 'quad.out' }, 0.2);
+      if (copyRef.current)
+        tl.fromTo(
+          copyRef.current,
+          { y: 36, opacity: 0.3 },
+          { y: 0, opacity: 1, duration: 0.8, ease: 'quad.out' },
+          0.24,
+        );
     }, footer);
 
     return () => ctx.revert();
@@ -90,7 +87,7 @@ export function SiteFooter({
     >
       <div
         ref={innerRef}
-        className="nav-safe-pl relative flex min-h-screen w-full flex-col justify-between pr-6 py-10 md:pr-14 md:py-14 pt-20 lg:pt-14"
+        className="nav-safe-pl relative flex h-screen w-full flex-col justify-between pr-6 pt-[74px] pb-6 md:pr-14 lg:py-14"
       >
         <VectorGridCanvas
           color="rgba(238, 227, 209, 0.3)"
@@ -100,14 +97,14 @@ export function SiteFooter({
           className="absolute inset-0 h-full w-full"
         />
 
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start flex-1 pt-2 md:pt-4">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start flex-1 pt-2 md:pt-4">
           {/* Left ~54%: colossal stacked cream MONU / MENT */}
           <div ref={logoRef} data-footer-logo className="lg:col-span-6 flex items-start">
             <button
               type="button"
               onClick={() => onNavigate('/')}
               data-cursor="open"
-              className="w-full max-w-[340px] cursor-pointer text-left transition-opacity duration-300 hover:opacity-90 focus:outline-none"
+              className="w-full max-w-[110px] sm:max-w-[160px] lg:max-w-[340px] cursor-pointer text-left transition-opacity duration-300 hover:opacity-90 focus:outline-none"
               aria-label="CREATE Studios Home"
             >
               <NotCreatingWordmark color="#eee3d1" className="w-full h-auto" />
@@ -118,20 +115,20 @@ export function SiteFooter({
           <div className="lg:col-span-6 flex flex-col justify-between h-full lg:pl-10 pr-2 md:pr-10">
             <div ref={navRef} data-footer-nav>
               <div>
-                <p className="font-sans text-xs md:text-sm text-[#eee3d1]/45 tracking-[0.04em] mb-2">
+                <p className="font-sans text-xs md:text-sm text-[#eee3d1]/45 tracking-[0.04em] mb-1.5 lg:mb-2">
                   Address
                 </p>
-                <p className="font-display text-2xl md:text-[2.2rem] leading-[0.9] text-[#eee3d1] max-w-md">
+                <p className="font-display text-lg sm:text-2xl md:text-[2.2rem] leading-[0.9] text-[#eee3d1] max-w-md">
                   {MONUMENT_INFO.address}
                 </p>
               </div>
 
-              <div className="mt-12 md:mt-16 grid grid-cols-2 gap-8 max-w-md">
+              <div className="mt-5 lg:mt-16 grid grid-cols-2 gap-6 lg:gap-8 max-w-md">
                 <div>
-                  <p className="font-sans text-xs md:text-sm text-[#eee3d1]/45 tracking-[0.04em] mb-3">
+                  <p className="font-sans text-xs md:text-sm text-[#eee3d1]/45 tracking-[0.04em] mb-2 lg:mb-3">
                     Explore
                   </p>
-                  <ul className="footer-nav-dim flex flex-col gap-1.5">
+                  <ul className="footer-nav-dim flex flex-col gap-1 lg:gap-1.5">
                     {MONUMENT_NAV.map((item) => {
                       const active = currentRoute === item.route;
                       return (
@@ -139,7 +136,7 @@ export function SiteFooter({
                           <button
                             type="button"
                             onClick={() => onNavigate(item.route)}
-                            className={`cursor-pointer font-display text-2xl md:text-[1.9rem] leading-[1.0] text-[#eee3d1] hover:text-[#f85e34] ${
+                            className={`cursor-pointer font-display text-xl md:text-[1.9rem] leading-[1.0] text-[#eee3d1] hover:text-[#f85e34] ${
                               active ? 'border-b border-[#eee3d1]' : ''
                             }`}
                           >
@@ -152,17 +149,17 @@ export function SiteFooter({
                 </div>
 
                 <div>
-                  <p className="font-sans text-xs md:text-sm text-[#eee3d1]/45 tracking-[0.04em] mb-3">
+                  <p className="font-sans text-xs md:text-sm text-[#eee3d1]/45 tracking-[0.04em] mb-2 lg:mb-3">
                     Follow us
                   </p>
-                  <ul className="footer-nav-dim flex flex-col gap-1.5">
+                  <ul className="footer-nav-dim flex flex-col gap-1 lg:gap-1.5">
                     {MONUMENT_INFO.socials.map((soc) => (
                       <li key={soc.label}>
                         <a
                           href={soc.href}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-display text-2xl md:text-[1.9rem] leading-[1.0] text-[#eee3d1] hover:text-[#f85e34]"
+                          className="font-display text-xl md:text-[1.9rem] leading-[1.0] text-[#eee3d1] hover:text-[#f85e34]"
                         >
                           {soc.label}
                         </a>
@@ -173,13 +170,13 @@ export function SiteFooter({
               </div>
             </div>
 
-            <div ref={mailRef} data-footer-mail className="mt-16 lg:mt-auto pt-10">
-              <p className="font-sans text-xs md:text-sm text-[#eee3d1]/45 tracking-[0.04em] mb-2">
+            <div ref={mailRef} data-footer-mail className="mt-6 lg:mt-auto pt-4 lg:pt-10">
+              <p className="font-sans text-xs md:text-sm text-[#eee3d1]/45 tracking-[0.04em] mb-1.5 lg:mb-2">
                 Say hello
               </p>
               <a
                 href={`mailto:${MONUMENT_INFO.email.toLowerCase()}`}
-                className="inline-block max-w-full font-display text-[clamp(2rem,4vw,3.6rem)] leading-[0.88] text-[#eee3d1] border-b-[2px] border-[#eee3d1] pb-2 transition-colors hover:text-[#f85e34] hover:border-[#f85e34] whitespace-nowrap"
+                className="inline-block max-w-full font-display text-[clamp(1.65rem,7.2vw,3.6rem)] leading-[0.88] text-[#eee3d1] border-b-[2px] border-[#eee3d1] pb-2 transition-colors hover:text-[#f85e34] hover:border-[#f85e34] whitespace-nowrap"
               >
                 {MONUMENT_INFO.email}
               </a>
@@ -190,7 +187,7 @@ export function SiteFooter({
         <div
           ref={copyRef}
           data-footer-copy
-          className="relative z-10 mt-10 flex flex-wrap items-center gap-8 md:gap-14 text-xs font-medium text-[#eee3d1]/75"
+          className="relative z-10 mt-5 lg:mt-10 flex flex-wrap items-center gap-8 md:gap-14 text-xs font-medium text-[#eee3d1]/75"
         >
           <span>Copyright © CREATE Studios 2026</span>
           <button

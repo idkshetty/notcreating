@@ -103,25 +103,45 @@ export function AboutPage({ onNavigate, onOpenDrawer }: AboutPageProps) {
             },
           );
         });
-
-        if (partnersRef.current) {
-          const poly = { y1: 18, y2: 6, y3: 14, y4: 2 };
-          const apply = () => {
-            partnersRef.current!.style.clipPath = `polygon(0% ${poly.y1}%, 34% ${poly.y2}%, 68% ${poly.y3}%, 100% ${poly.y4}%, 100% 100%, 0% 100%)`;
-          };
-          apply();
-          const tl = gsap.timeline({
-            onUpdate: apply,
-            scrollTrigger: {
-              trigger: partnersRef.current,
-              start: 'top 95%',
-              end: 'top 30%',
-              scrub: 0.5,
-            },
-          });
-          tl.to(poly, { y1: 0, y2: 0, y3: 0, y4: 0, duration: 1, ease: 'quad.out' }, 0);
-        }
       });
+
+      mm.add('(max-width: 1024px)', () => {
+        el.querySelectorAll<HTMLElement>('[data-pillar-mobile-img]').forEach((img) => {
+          gsap.fromTo(
+            img,
+            { clipPath: 'inset(100% 0% 0% 0%)' },
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              ease: 'none',
+              scrollTrigger: {
+                trigger: img,
+                start: 'top 92%',
+                end: 'top 35%',
+                scrub: 0.45,
+              },
+            },
+          );
+        });
+      });
+
+      if (partnersRef.current) {
+        const poly = { y1: 18, y2: 6, y3: 14, y4: 2 };
+        const apply = () => {
+          if (!partnersRef.current) return;
+          partnersRef.current.style.clipPath = `polygon(0% ${poly.y1}%, 34% ${poly.y2}%, 68% ${poly.y3}%, 100% ${poly.y4}%, 100% 100%, 0% 100%)`;
+        };
+        apply();
+        const tl = gsap.timeline({
+          onUpdate: apply,
+          scrollTrigger: {
+            trigger: partnersRef.current,
+            start: 'top 95%',
+            end: 'top 30%',
+            scrub: 0.5,
+          },
+        });
+        tl.to(poly, { y1: 0, y2: 0, y3: 0, y4: 0, duration: 1, ease: 'quad.out' }, 0);
+      }
     }, el);
 
     return () => ctx.revert();
@@ -180,7 +200,7 @@ export function AboutPage({ onNavigate, onOpenDrawer }: AboutPageProps) {
           <div className="absolute inset-0 z-[5] bg-gradient-to-b from-black/20 via-black/25 to-black/68" />
         </div>
         <div className="relative z-10 -mt-[100vh] min-h-[150vh] flex flex-col items-center justify-between py-24 px-6 text-center">
-          <h2 className="vertical-rl-flip font-display text-[clamp(4.4rem,10.5vw,9.6rem)] leading-[0.85] text-[#eee3d1]">
+          <h2 className="lg:vertical-rl-flip font-display text-[clamp(3.2rem,8.5vw,8.2rem)] leading-[0.85] text-[#eee3d1]">
             IMAGINED IN MANIPAL
           </h2>
           <p className="font-editorial text-[clamp(2rem,3.6vw,3.4rem)] leading-[1.02] text-[#eee3d1] max-w-2xl mt-20">
@@ -212,7 +232,7 @@ export function AboutPage({ onNavigate, onOpenDrawer }: AboutPageProps) {
                 <h3 className="font-display text-[clamp(3.6rem,6.6vw,6.2rem)] leading-[0.85] text-[#eee3d1]">
                   {pillar.title}
                 </h3>
-                <div className="lg:hidden my-6 aspect-[4/5] w-full max-w-sm overflow-hidden">
+                <div data-pillar-mobile-img className="lg:hidden my-6 aspect-[4/5] w-full max-w-sm overflow-hidden">
                   <img
                     src={pillar.image}
                     alt={pillar.title}
