@@ -35,6 +35,15 @@ interface HomePageProps {
 
 type PortraitPhase = 'hidden' | 'enter' | 'swap' | 'exit';
 
+const MOBILE_TEAM_META = [
+  { word: 'directors', bg: '#f8a351', fg: '#020202' },
+  { word: 'strategists', bg: '#f85e34', fg: '#020202' },
+  { word: 'builders', bg: '#3b758b', fg: '#eee3d1' },
+  { word: 'producers', bg: '#eee3d1', fg: '#020202' },
+  { word: 'filmmakers', bg: '#ff7852', fg: '#020202' },
+  { word: 'designers', bg: '#f3c969', fg: '#020202' },
+] as const;
+
 interface TeamPortraitState {
   activeIdx: number | null;
   prevIdx: number | null;
@@ -270,6 +279,9 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
     phase: 'hidden',
     seq: 0,
   });
+  const [mobileTeamIdx, setMobileTeamIdx] = useState(0);
+  const mobileTeamTrackRef = useRef<HTMLDivElement | null>(null);
+  const mobileTeamHeaderRef = useRef<HTMLDivElement | null>(null);
 
   // Stage 5: Stories (`BIG STORIES. BIG BUZZ.`)
   const storiesWrapRef = useRef<HTMLDivElement | null>(null);
@@ -1259,8 +1271,8 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
           const aSplit = gsap.timeline({
             scrollTrigger: {
               trigger: aboutWrapRef.current,
-              start: () => `top+=${window.innerHeight * 2.2} top`,
-              end: () => `+=${window.innerHeight * 1.0}`,
+              start: () => `top+=${window.innerHeight * 2.25} top`,
+              end: () => `+=${window.innerHeight * 0.85}`,
               scrub: 0.45,
               onUpdate: (self) => {
                 if (!aboutViewRef.current) return;
@@ -1269,14 +1281,14 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
             },
           });
           if (aboutTopHalfRef.current && aboutBotHalfRef.current) {
-            aSplit.to(aboutTopHalfRef.current, { yPercent: -30, ease: 'quad.inOut' }, 0);
-            aSplit.to(aboutBotHalfRef.current, { yPercent: 30, ease: 'quad.inOut' }, 0);
+            aSplit.to(aboutTopHalfRef.current, { yPercent: -20, ease: 'quart.in' }, 0);
+            aSplit.to(aboutBotHalfRef.current, { yPercent: 20, ease: 'quart.in' }, 0);
           }
           if (aboutShadeRef.current)
             aSplit.to(aboutShadeRef.current, { opacity: 0.25, ease: 'quad.in' }, 0);
         }
 
-        // STAGE 4: TEAM — diamond tear, word spread, dual-layer spotlight & jagged portraits
+        // STAGE 4: TEAM — lockstep diamond tear, rolling role pill + horizontal scroll-scrubbed carousel
         if (teamWrapRef.current && teamInnerRef.current && teamViewRef.current) {
           const dPoly = {
             topL: 51,
@@ -1299,7 +1311,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
             scrollTrigger: {
               trigger: teamWrapRef.current,
               start: 'top top',
-              end: () => `+=${window.innerHeight * 0.95}`,
+              end: () => `+=${window.innerHeight * 0.85}`,
               scrub: 0.45,
               onUpdate: (self) => {
                 if (!teamViewRef.current) return;
@@ -1307,143 +1319,60 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
               },
             },
           });
-          tEnter.to(dPoly, { topMid: 0, botMid: 100, duration: 0.72, ease: 'quart.inOut' }, 0);
+          tEnter.to(dPoly, { topMid: 0, botMid: 100, duration: 0.62, ease: 'quart.out' }, 0);
           tEnter.to(
             dPoly,
-            { topL: 0, topR: 0, botL: 100, botR: 100, duration: 0.88, ease: 'quad.inOut' },
-            0.12,
+            { topL: 0, topR: 0, botL: 100, botR: 100, duration: 0.82, ease: 'quad.inOut' },
+            0.06,
           );
-          tEnter.to(dPoly, { xTop: 35, xBot: 30, duration: 1.0, ease: 'quad.inOut' }, 0);
+          tEnter.to(dPoly, { xTop: 35, xBot: 30, duration: 0.9, ease: 'quad.inOut' }, 0);
 
-          if (teamStackRef.current) {
+          if (mobileTeamHeaderRef.current) {
             tEnter.fromTo(
-              teamStackRef.current,
-              { scale: 0.85 },
-              { scale: 1, duration: 1.0, ease: 'quad.inOut' },
-              0,
-            );
-            const words = teamStackRef.current.querySelectorAll('.team-word');
-            words.forEach((wEl, i) => {
-              const offset = i - (words.length - 1) / 2;
-              const startY = offset < 0 ? 55 : offset > 0 ? -55 : 0;
-              tEnter.fromTo(
-                wEl,
-                { yPercent: startY },
-                { yPercent: 0, duration: 0.72, ease: 'quart.out' },
-                0.1 + Math.abs(offset) * 0.06,
-              );
-            });
-          }
-          if (teamBtnRef.current) {
-            tEnter.fromTo(
-              teamBtnRef.current,
-              { y: 40, opacity: 0 },
+              mobileTeamHeaderRef.current,
+              { y: 28, opacity: 0 },
               { y: 0, opacity: 1, duration: 0.55, ease: 'quad.out' },
-              0.42,
+              0.38,
             );
           }
 
-          const rosterTracks = teamInnerRef.current.querySelectorAll<HTMLElement>(
-            '.team-roster-track',
-          );
-          if (rosterTracks.length) {
-            let lastZone = 'hidden';
-            const contentTl = gsap.timeline({
-              scrollTrigger: {
-                trigger: teamWrapRef.current,
-                start: () => `top+=${window.innerHeight * 0.85} top`,
-                end: () => `+=${window.innerHeight * 1.5}`,
-                scrub: 0.35,
-                onUpdate: (self) => {
-                  const p = self.progress;
-                  let zone = 'hidden';
-                  let nextIdx: number | null = null;
-
-                  if (p < 0.14) {
-                    zone = 'hidden';
-                  } else if (p <= 0.86) {
-                    const norm = Math.min(0.999, Math.max(0, (p - 0.14) / 0.72));
-                    nextIdx = Math.min(
+          if (mobileTeamTrackRef.current) {
+            const cardWidth = 224;
+            const cardStep = 240; // 224px width + 16px gap
+            gsap.fromTo(
+              mobileTeamTrackRef.current,
+              { x: () => (window.innerWidth - cardWidth) / 2 },
+              {
+                x: () =>
+                  (window.innerWidth - cardWidth) / 2 -
+                  (FEATURED_TEAM_HOME.length - 1) * cardStep,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: teamWrapRef.current,
+                  start: () => `top+=${window.innerHeight * 0.85} top`,
+                  end: () => `+=${window.innerHeight * 2.2}`,
+                  scrub: 0.35,
+                  onUpdate: (self) => {
+                    const idx = Math.min(
                       FEATURED_TEAM_HOME.length - 1,
-                      Math.floor(norm * FEATURED_TEAM_HOME.length),
+                      Math.max(0, Math.round(self.progress * (FEATURED_TEAM_HOME.length - 1))),
                     );
-                    zone = `idx:${nextIdx}`;
-                  } else {
-                    zone = 'exit';
-                  }
-
-                  if (zone === lastZone) return;
-                  const prevZone = lastZone;
-                  lastZone = zone;
-
-                  if (zone === 'hidden') {
-                    setPortraitState((prev) => ({
-                      activeIdx: null,
-                      prevIdx: null,
-                      phase: 'hidden',
-                      seq: prev.seq + 1,
-                    }));
-                  } else if (zone === 'exit') {
-                    setPortraitState((prev) => {
-                      if (prev.activeIdx === null) return prev;
-                      return {
-                        activeIdx: prev.activeIdx,
-                        prevIdx: prev.prevIdx,
-                        phase: 'exit',
-                        seq: prev.seq + 1,
-                      };
-                    });
-                  } else if (nextIdx !== null) {
-                    setPortraitState((prev) => {
-                      const wasHidden =
-                        prevZone === 'hidden' ||
-                        prevZone === 'exit' ||
-                        prev.activeIdx === null ||
-                        prev.phase === 'hidden' ||
-                        prev.phase === 'exit';
-                      if (wasHidden) {
-                        return {
-                          activeIdx: nextIdx,
-                          prevIdx: null,
-                          phase: 'enter',
-                          seq: prev.seq + 1,
-                        };
-                      }
-                      return {
-                        activeIdx: nextIdx,
-                        prevIdx: prev.activeIdx,
-                        phase: 'swap',
-                        seq: prev.seq + 1,
-                      };
-                    });
-                  }
+                    setMobileTeamIdx((prev) => (prev === idx ? prev : idx));
+                  },
                 },
               },
-            });
-
-            contentTl.fromTo(
-              rosterTracks,
-              { y: () => window.innerHeight * 0.56 },
-              { y: 100, duration: 0.22, ease: 'none' },
-              0,
-            );
-            contentTl.to(rosterTracks, { y: -100, duration: 0.56, ease: 'none' }, 0.22);
-            contentTl.to(
-              rosterTracks,
-              { y: () => -(window.innerHeight * 0.56), duration: 0.22, ease: 'none' },
-              0.78,
             );
           }
 
           const tExit = gsap.timeline({
             scrollTrigger: {
               trigger: teamWrapRef.current,
-              start: () => `top+=${window.innerHeight * 2.4} top`,
+              start: () => `top+=${window.innerHeight * 3.15} top`,
               end: () => `+=${window.innerHeight * 1.0}`,
               scrub: 0.45,
             },
           });
-          tExit.to(teamInnerRef.current, { scale: 0.88, yPercent: -32, ease: 'quad.in' }, 0);
+          tExit.to(teamInnerRef.current, { scale: 0.92, yPercent: -16, ease: 'quad.in' }, 0);
           if (teamShadeRef.current)
             tExit.to(teamShadeRef.current, { opacity: 0.75, ease: 'quad.in' }, 0);
         }
@@ -1640,10 +1569,10 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
 
   return (
     <div ref={rootRef} className="relative w-full bg-[#020202]">
-      {/* STAGE 1 — HERO (mobile: 340vh -200vh -> net 140vh, desktop: 450vh -275vh -> 175vh) */}
+      {/* STAGE 1 — HERO (mobile: 430vh -290vh -> net 140vh, desktop: 450vh -275vh -> 175vh) */}
       <div
         ref={heroWrapRef}
-        className="relative z-10 h-[340vh] -mb-[200vh] lg:h-[450vh] lg:-mb-[275vh] pointer-events-none"
+        className="relative z-10 h-[430vh] -mb-[290vh] lg:h-[450vh] lg:-mb-[275vh] pointer-events-none"
       >
         <section className="pointer-events-auto sticky top-0 h-screen w-full overflow-hidden bg-[#120404]">
           <div className="relative hidden lg:block h-full w-full">
@@ -1818,7 +1747,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
       <div
         id="clients-section"
         ref={clientsWrapRef}
-        className="relative z-20 h-[345vh] -mb-[145vh] lg:h-[650vh] lg:-mb-[250vh] pointer-events-none"
+        className="relative z-20 h-[500vh] -mb-[300vh] lg:h-[650vh] lg:-mb-[250vh] pointer-events-none"
       >
         <section
           ref={clientsViewRef}
@@ -1928,7 +1857,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
       {/* STAGE 3 — IMAGINED IN MANIPAL */}
       <div
         ref={aboutWrapRef}
-        className="relative z-[30] h-[340vh] -mb-[115vh] lg:h-[610vh] lg:-mb-[250vh] pointer-events-none"
+        className="relative z-[30] h-[430vh] -mb-[205vh] lg:h-[610vh] lg:-mb-[250vh] pointer-events-none"
       >
         <section
           ref={aboutViewRef}
@@ -1936,7 +1865,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
         >
           <div
             ref={aboutRiseRef}
-            className="relative h-screen w-full overflow-hidden"
+            className="relative h-screen w-full overflow-hidden bg-[#760000]"
           >
             <div className="relative h-full w-full">
               <div
@@ -1966,7 +1895,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
       {/* STAGE 4 — TEAM */}
       <div
         ref={teamWrapRef}
-        className="relative z-[36] h-[360vh] -mb-[115vh] lg:h-[600vh] lg:-mb-[250vh] pointer-events-none"
+        className="relative z-[36] h-[560vh] -mb-[240vh] lg:h-[600vh] lg:-mb-[250vh] pointer-events-none"
       >
         <section
           ref={teamViewRef}
@@ -1976,10 +1905,153 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
             ref={teamInnerRef}
             className="relative h-screen w-full bg-[#760000] overflow-hidden"
           >
-            <div className="relative z-[2] flex h-full w-full flex-col justify-between pl-5 lg:pl-[220px] pr-5 pt-[74px] pb-8 md:pr-14 lg:py-10">
+            {/* MOBILE (<1025px): Scroll-driven rolling colored pill + horizontal grayscale→color portrait carousel */}
+            <div className="flex lg:hidden relative z-[5] h-full w-full flex-col justify-between pt-[82px] pb-7 overflow-hidden">
+              <div ref={mobileTeamHeaderRef} className="px-5">
+                <h2 className="flex flex-wrap items-center gap-2.5 font-sans font-semibold text-[32px] leading-[1.1] tracking-[-0.03em] text-[#eee3d1]">
+                  <span>We are</span>
+                  <span
+                    className="inline-flex items-start overflow-hidden rounded-xl px-3.5 h-[42px]"
+                    style={{
+                      backgroundColor: MOBILE_TEAM_META[mobileTeamIdx].bg,
+                      color: MOBILE_TEAM_META[mobileTeamIdx].fg,
+                      transition: 'background-color 0.35s ease, color 0.35s ease',
+                    }}
+                  >
+                    <span
+                      className="flex flex-col will-change-transform"
+                      style={{
+                        transform: `translate3d(0, ${-mobileTeamIdx * 42}px, 0)`,
+                        transition: 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
+                      }}
+                    >
+                      {MOBILE_TEAM_META.map((meta) => (
+                        <span
+                          key={meta.word}
+                          className="h-[42px] shrink-0 flex items-center font-sans font-semibold text-[28px] leading-none tracking-[-0.02em] whitespace-nowrap"
+                        >
+                          {meta.word}
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                </h2>
+
+                <p className="mt-3 font-sans text-[14.5px] leading-[1.45] text-[#eee3d1]/80 max-w-[330px]">
+                  CREATE Studios is a tight crew in Manipal &amp; Udupi building brands, films,
+                  storefronts, and automation systems people actually value.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/team')}
+                  className="mt-3.5 inline-flex items-center gap-2 font-sans text-[14.5px] font-semibold text-[#eee3d1] hover:text-[#f8a351] cursor-pointer focus:outline-none"
+                >
+                  <span>Get to know the team</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+
+              {/* Horizontal scroll-scrubbed portrait track */}
+              <div className="relative flex-1 flex items-center w-full overflow-hidden my-2">
+                <div
+                  ref={mobileTeamTrackRef}
+                  className="flex items-start gap-4 will-change-transform"
+                >
+                  {FEATURED_TEAM_HOME.map((m, idx) => {
+                    const isActive = idx === mobileTeamIdx;
+                    const meta = MOBILE_TEAM_META[idx];
+                    return (
+                      <button
+                        key={m.num}
+                        type="button"
+                        onClick={() => onNavigate('/team')}
+                        className="w-[224px] shrink-0 text-left cursor-pointer focus:outline-none"
+                      >
+                        <div
+                          className={`relative w-[224px] aspect-[4/5] rounded-2xl overflow-hidden shadow-xl transition-all duration-500 ${
+                            isActive ? 'scale-100 ring-2' : 'scale-[0.96]'
+                          }`}
+                          style={{
+                            backgroundColor: isActive ? meta.bg : '#2a0808',
+                            boxShadow: isActive ? `0 0 0 2px ${meta.bg}` : undefined,
+                          }}
+                        >
+                          {m.image && (
+                            <img
+                              src={m.image}
+                              alt={m.name}
+                              loading="eager"
+                              decoding="async"
+                              className={`h-full w-full object-cover object-top transition-all duration-500 ease-out ${
+                                isActive
+                                  ? 'grayscale-0 contrast-100 opacity-100 scale-[1.02]'
+                                  : 'grayscale contrast-105 opacity-75 scale-100'
+                              }`}
+                            />
+                          )}
+                        </div>
+                        <div className="mt-3 px-0.5">
+                          <div className="flex items-center gap-2">
+                            <span
+                              aria-hidden="true"
+                              className="w-2 h-2 rounded-full transition-colors duration-300 shrink-0"
+                              style={{
+                                backgroundColor: isActive
+                                  ? meta.bg
+                                  : 'rgba(238, 227, 209, 0.28)',
+                              }}
+                            />
+                            <span
+                              className={`font-sans font-semibold text-[15px] leading-tight transition-colors duration-300 ${
+                                isActive ? 'text-[#eee3d1]' : 'text-[#eee3d1]/60'
+                              }`}
+                            >
+                              {m.name}
+                            </span>
+                          </div>
+                          <p
+                            className={`pl-4 mt-0.5 font-sans text-[13px] leading-snug transition-colors duration-300 ${
+                              isActive ? 'text-[#eee3d1]/85' : 'text-[#eee3d1]/45'
+                            }`}
+                          >
+                            {m.role}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Bottom subtle 6-segment scroll progress indicator */}
+              <div className="px-5 flex items-center justify-between text-xs font-sans text-[#eee3d1]/60">
+                <div className="flex items-center gap-1.5">
+                  {MOBILE_TEAM_META.map((meta, idx) => {
+                    const active = idx === mobileTeamIdx;
+                    return (
+                      <span
+                        key={meta.word}
+                        className="h-1.5 rounded-full transition-all duration-300"
+                        style={{
+                          width: active ? 22 : 6,
+                          backgroundColor: active ? meta.bg : 'rgba(238, 227, 209, 0.28)',
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+                <span className="tabular-nums font-medium">
+                  0{mobileTeamIdx + 1} / 0{FEATURED_TEAM_HOME.length}
+                </span>
+              </div>
+            </div>
+
+            {/* DESKTOP (>=1025px): Original monumental Team stack + floating portrait + spotlight */}
+            <div className="hidden lg:flex relative z-[2] h-full w-full flex-col justify-between pl-[220px] pr-14 py-10">
               <h2
                 ref={teamStackRef}
-                className="font-display text-[#020202] leading-[0.85] tracking-[-0.02em] origin-left my-auto text-[min(18vw,13vh)] lg:text-[min(12.2vw,20vh)]"
+                className="font-display text-[#020202] leading-[0.85] tracking-[-0.02em] origin-left my-auto text-[min(12.2vw,20vh)]"
               >
                 <span className="team-word block">GREAT</span>
                 <span className="team-word block">BRANDS</span>
@@ -1989,7 +2061,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
               </h2>
             </div>
 
-            {/* Pinned floating portrait with real 5-vertex jagged polygon enter/swap/exit wipes */}
+            {/* Pinned floating portrait with real 5-vertex jagged polygon enter/swap/exit wipes (desktop) */}
             <div
               ref={teamPortraitWrapRef}
               onClick={() => onNavigate('/team')}
@@ -1998,7 +2070,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
                 clipPath:
                   'polygon(0% 100%, 24% 100%, 52% 100%, 78% 100%, 100% 100%, 100% 100%, 0% 100%)',
               }}
-              className="block absolute left-1/2 -translate-x-1/2 top-[13vh] w-[144px] h-[184px] lg:left-[24%] lg:translate-x-0 lg:top-1/2 lg:-translate-y-1/2 lg:w-[242px] lg:h-[314px] z-[12] overflow-hidden bg-[#180808] cursor-pointer shadow-2xl will-change-[clip-path]"
+              className="hidden lg:block absolute left-[24%] top-1/2 -translate-y-1/2 z-[12] w-[242px] h-[314px] overflow-hidden bg-[#180808] cursor-pointer shadow-2xl will-change-[clip-path]"
             >
               {prevMember?.image && portraitState.phase === 'swap' && (
                 <img
@@ -2018,9 +2090,9 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
               )}
             </div>
 
-            {/* Dual-Layer Fixed Center Spotlight Roster (Layer 1: dimmed base 0.52) */}
+            {/* Dual-Layer Fixed Center Spotlight Roster (Layer 1: dimmed base 0.52, desktop) */}
             <div
-              className="flex items-center absolute inset-0 z-[15] opacity-[0.52] pointer-events-none overflow-hidden"
+              className="hidden lg:flex items-center absolute inset-0 z-[15] opacity-[0.52] pointer-events-none overflow-hidden"
             >
               <TeamRosterRows
                 interactive
@@ -2029,18 +2101,18 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
               />
             </div>
 
-            {/* Dual-Layer Fixed Center Spotlight Roster (Layer 2: bright 1.0 clipped to fixed center band!) */}
+            {/* Dual-Layer Fixed Center Spotlight Roster (Layer 2: bright 1.0 clipped to fixed center band, desktop) */}
             <div
               aria-hidden="true"
-              className="team-spotlight-clip flex items-center absolute inset-0 z-[16] pointer-events-none overflow-hidden"
+              className="hidden lg:flex team-spotlight-clip items-center absolute inset-0 z-[16] pointer-events-none overflow-hidden"
             >
               <TeamRosterRows onNavigate={onNavigate} />
             </div>
 
-            {/* GET TO KNOW THE TEAM button aligned razor-sharp at left-[50%] above roster layers */}
+            {/* GET TO KNOW THE TEAM button aligned razor-sharp at left-[50%] above roster layers (desktop) */}
             <div
               ref={teamBtnRef}
-              className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[25] lg:bottom-[28px] lg:translate-x-0 lg:left-[50%] whitespace-nowrap"
+              className="hidden lg:block absolute z-[25] bottom-[28px] left-[50%] whitespace-nowrap"
             >
               <RectButton variant="black" onClick={() => onNavigate('/team')}>
                 GET TO KNOW THE TEAM
@@ -2059,7 +2131,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
       {/* STAGE 5 — STORIES */}
       <div
         ref={storiesWrapRef}
-        className="relative z-[42] h-[280vh] -mb-[110vh] lg:h-[510vh] lg:-mb-[275vh] pointer-events-none"
+        className="relative z-[42] h-[375vh] -mb-[205vh] lg:h-[510vh] lg:-mb-[275vh] pointer-events-none"
       >
         <section
           ref={storiesViewRef}
@@ -2189,7 +2261,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
       {/* STAGE 6 — SHARED 3-BAND CONTACT STRIP */}
       <div
         ref={contactWrapRef}
-        className="relative z-[50] h-[240vh] -mb-[105vh] lg:h-[400vh] lg:-mb-[225vh] pointer-events-none"
+        className="relative z-[50] h-[315vh] -mb-[180vh] lg:h-[400vh] lg:-mb-[225vh] pointer-events-none"
       >
         <section
           ref={contactViewRef}
