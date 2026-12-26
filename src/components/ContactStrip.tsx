@@ -34,10 +34,10 @@ const EXPANDED_LINES_MOBILE: Record<DrawerIndex, [string, string, string]> = {
  * Universal 3-band NotCreating Contact Strip:
  * - Desktop (`>=1025px`): Venetian-blind stacked deck rise, zero-jump arrow swap on hover,
  *   `68vh / 16vh` click expansion with 2-line headline + black CTA flush at `75px` right margin.
- * - Mobile (`<1025px`): Floating red top bar over cream `#eee3d1` header strip; 3-state
- *   `68% / 16% / 16%` accordion (Band 0 open by default) with left arrow aligned beside line 1
- *   of a 3-line display headline + left-aligned black CTA, and compressed bands showing massive
- *   bottom-hugging labels with right arrows.
+ * - Mobile (`<1025px`): Exact `68% / 16% / 16%` Venetian-blind deck with glued `74px` cream top
+ *   header strip (zero overlap inversion or blank screen gap), unclipped vertically-centered
+ *   collapsed labels with right arrows, and expanded 3-line display headline beside left arrow
+ *   with black CTA underneath.
  */
 export function ContactStrip({
   onOpenDrawer,
@@ -49,9 +49,7 @@ export function ContactStrip({
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== 'undefined' && window.innerWidth < 1025,
   );
-  const [openIdx, setOpenIdx] = useState<DrawerIndex | null>(() =>
-    typeof window !== 'undefined' && window.innerWidth < 1025 ? 0 : null,
-  );
+  const [openIdx, setOpenIdx] = useState<DrawerIndex | null>(null);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const leftArrowsRef = useRef<(HTMLSpanElement | null)[]>([]);
   const rightArrowsRef = useRef<(HTMLSpanElement | null)[]>([]);
@@ -62,7 +60,7 @@ export function ContactStrip({
     const mq = window.matchMedia('(max-width: 1024px)');
     const onChange = (e: MediaQueryListEvent) => {
       setIsMobile(e.matches);
-      setOpenIdx(e.matches ? 0 : null);
+      setOpenIdx(null);
       setHoveredIdx(null);
     };
     setIsMobile(mq.matches);
@@ -71,10 +69,10 @@ export function ContactStrip({
   }, []);
 
   useEffect(() => {
-    setOpenIdx(isMobile ? 0 : null);
+    setOpenIdx(null);
   }, [resetSignal, isMobile]);
 
-  // Self-driven Venetian-blind ScrollTrigger for all inner pages (runs on mobile & desktop)
+  // Self-driven Venetian-blind ScrollTrigger for all inner pages (exact mobile & desktop math)
   useEffect(() => {
     if (disableSelfScroll) return;
     const outer = outerRef.current;
@@ -83,39 +81,90 @@ export function ContactStrip({
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
-      const bands = inner.querySelectorAll<HTMLElement>('[data-contact-band]');
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: outer,
-          start: 'top 90%',
-          end: () => `+=${window.innerHeight * (window.innerWidth >= 1025 ? 0.85 : 0.6)}`,
-          scrub: 0.45,
-        },
+      const mm = gsap.matchMedia();
+
+      mm.add('(min-width: 1025px)', () => {
+        const bands = inner.querySelectorAll<HTMLElement>('[data-contact-band]');
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: outer,
+            start: 'top 90%',
+            end: () => `+=${window.innerHeight * 0.85}`,
+            scrub: 0.45,
+          },
+        });
+        if (bands[0]) {
+          tl.fromTo(
+            bands[0],
+            { y: () => window.innerHeight },
+            { y: 0, duration: 1, ease: 'quad.inOut' },
+            0,
+          );
+        }
+        if (bands[1]) {
+          tl.fromTo(
+            bands[1],
+            { y: () => window.innerHeight * 0.6667 },
+            { y: 0, duration: 1, ease: 'quad.inOut' },
+            0,
+          );
+        }
+        if (bands[2]) {
+          tl.fromTo(
+            bands[2],
+            { y: () => window.innerHeight * 0.3333 },
+            { y: 0, duration: 1, ease: 'quad.inOut' },
+            0,
+          );
+        }
       });
-      if (bands[0]) {
-        tl.fromTo(
-          bands[0],
-          { y: () => window.innerHeight },
-          { y: 0, duration: 1, ease: 'quad.inOut' },
-          0,
-        );
-      }
-      if (bands[1]) {
-        tl.fromTo(
-          bands[1],
-          { y: () => window.innerHeight * 0.6667 },
-          { y: 0, duration: 1, ease: 'quad.inOut' },
-          0,
-        );
-      }
-      if (bands[2]) {
-        tl.fromTo(
-          bands[2],
-          { y: () => window.innerHeight * 0.3333 },
-          { y: 0, duration: 1, ease: 'quad.inOut' },
-          0,
-        );
-      }
+
+      mm.add('(max-width: 1024px)', () => {
+        const bands = inner.querySelectorAll<HTMLElement>('[data-contact-band]');
+        const header = inner.querySelector<HTMLElement>('[data-contact-header]');
+        const stripH = () => Math.max(200, window.innerHeight - 74);
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: outer,
+            start: 'top 90%',
+            end: () => `+=${window.innerHeight * 0.6}`,
+            scrub: 0.45,
+          },
+        });
+        if (header) {
+          tl.fromTo(
+            header,
+            { y: stripH },
+            { y: 0, duration: 1, ease: 'quad.inOut' },
+            0,
+          );
+        }
+        if (bands[0]) {
+          tl.fromTo(
+            bands[0],
+            { y: stripH },
+            { y: 0, duration: 1, ease: 'quad.inOut' },
+            0,
+          );
+        }
+        if (bands[1]) {
+          tl.fromTo(
+            bands[1],
+            { y: () => stripH() * 0.6667 },
+            { y: 0, duration: 1, ease: 'quad.inOut' },
+            0,
+          );
+        }
+        if (bands[2]) {
+          tl.fromTo(
+            bands[2],
+            { y: () => stripH() * 0.3333 },
+            { y: 0, duration: 1, ease: 'quad.inOut' },
+            0,
+          );
+        }
+      });
     }, outer);
 
     return () => ctx.revert();
@@ -132,15 +181,15 @@ export function ContactStrip({
       const title = titleWrapRef.current[idx];
       if (!left || !right || !title) return;
 
-      gsap.set(left, { x: isMobile ? -100 : -260 });
+      gsap.set(left, { x: isMobile ? -90 : -260 });
       gsap.set(right, { x: 0 });
       gsap.set(title, { x: 0 });
 
       const tl = gsap.timeline({ paused: true });
       if (isMobile) {
-        tl.to(right, { x: 130, duration: 0.3, ease: 'quad.inOut' }, 0);
+        tl.to(right, { x: 110, duration: 0.3, ease: 'quad.inOut' }, 0);
         tl.to(left, { x: 0, duration: 0.38, ease: 'quad.out' }, 0);
-        tl.to(title, { x: 78, duration: 0.38, ease: 'quad.inOut' }, 0);
+        tl.to(title, { x: 68, duration: 0.38, ease: 'quad.inOut' }, 0);
       } else {
         tl.to(right, { x: 240, duration: 0.3, ease: 'quad.inOut' }, 0);
         tl.to(left, { x: 0, duration: 0.35, ease: 'quad.out' }, 0);
@@ -182,17 +231,13 @@ export function ContactStrip({
   const bandsEl = (
     <div
       ref={innerRef}
-      className={`relative flex h-screen w-full flex-col overflow-hidden pt-[74px] lg:pt-0 ${
-        disableSelfScroll ? 'bg-transparent' : 'bg-[#eee3d1] lg:bg-[#020202]'
-      }`}
+      className="relative flex h-screen w-full flex-col overflow-hidden bg-transparent pt-[74px] lg:bg-[#020202] lg:pt-0"
     >
-      {disableSelfScroll && (
-        <div
-          data-contact-header
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[74px] bg-[#eee3d1] lg:hidden"
-        />
-      )}
+      <div
+        data-contact-header
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[74px] bg-[#eee3d1] lg:hidden will-change-transform"
+      />
       <div className="relative z-[1] flex flex-1 min-h-0 flex-col overflow-hidden">
         {CONTACT_STRIP_ITEMS.map((item, idx) => {
           const isOpen = openIdx === item.drawerIndex;
@@ -210,18 +255,14 @@ export function ContactStrip({
               onMouseLeave={() => {
                 if (!isMobile) setHoveredIdx((prev) => (prev === idx ? null : prev));
               }}
-              onClick={() => {
-                if (isMobile) setOpenIdx(item.drawerIndex);
-                else setOpenIdx(isOpen ? null : item.drawerIndex);
-              }}
+              onClick={() => setOpenIdx(isOpen ? null : item.drawerIndex)}
               role="button"
               tabIndex={0}
               aria-expanded={isOpen}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  if (isMobile) setOpenIdx(item.drawerIndex);
-                  else setOpenIdx(isOpen ? null : item.drawerIndex);
+                  setOpenIdx(isOpen ? null : item.drawerIndex);
                 }
               }}
               data-cursor="open"
@@ -232,7 +273,9 @@ export function ContactStrip({
                 height: isMobile
                   ? isOpen
                     ? '68%'
-                    : '16%'
+                    : anyOpen
+                      ? '16%'
+                      : '33.333%'
                   : isOpen
                     ? '68vh'
                     : anyOpen
@@ -250,7 +293,7 @@ export function ContactStrip({
                 aria-hidden="true"
                 className={`flex items-center justify-center absolute pointer-events-none shrink-0 ${
                   isMobile
-                    ? 'left-4 top-[42px]'
+                    ? 'left-4 top-[36px]'
                     : `left-[102px] ${isOpen ? 'top-[10vh]' : 'top-1/2 -translate-y-1/2'}`
                 }`}
                 style={{ transition: 'top 0.45s cubic-bezier(0.76, 0, 0.24, 1)' }}
@@ -259,7 +302,7 @@ export function ContactStrip({
                   color={item.fg}
                   className={
                     isMobile
-                      ? 'w-14 h-14'
+                      ? 'w-12 h-12'
                       : 'w-[clamp(56px,9.7vw,140px)] h-[clamp(54px,9.4vw,136px)]'
                   }
                 />
@@ -270,24 +313,22 @@ export function ContactStrip({
                 ref={(el) => {
                   titleWrapRef.current[idx] = el;
                 }}
-                className={`relative flex w-full h-full overflow-hidden ${
-                  isMobile ? 'items-end pb-0' : 'items-center'
-                }`}
+                className="relative flex w-full h-full items-center overflow-hidden"
               >
                 {/* Collapsed label */}
                 <div
-                  className={`font-display tracking-[-0.02em] whitespace-nowrap will-change-transform ${
-                    isMobile ? 'leading-[0.76] translate-y-[8%]' : 'leading-[0.85] pb-[0.06em]'
+                  className={`font-display leading-[0.85] tracking-[-0.02em] whitespace-nowrap will-change-transform ${
+                    isMobile ? '' : 'pb-[0.06em]'
                   } ${
                     isOpen
                       ? 'pointer-events-none -translate-y-[150%] opacity-0'
-                      : isMobile
-                        ? 'opacity-100'
-                        : 'translate-y-0 opacity-100'
+                      : 'translate-y-0 opacity-100'
                   }`}
                   style={{
                     fontSize: isMobile
-                      ? 'clamp(2.9rem, 13.8vw, 4.6rem)'
+                      ? anyOpen && !isOpen
+                        ? 'clamp(2.4rem, 11.8vw, 3.8rem)'
+                        : 'clamp(3.2rem, 15.5vw, 5.2rem)'
                       : anyOpen && !isOpen
                         ? 'clamp(2.4rem, 6.2vw, 5.2rem)'
                         : 'clamp(3.6rem, 12vw, 11.25rem)',
@@ -300,8 +341,8 @@ export function ContactStrip({
 
                 {/* Expanded panel */}
                 <div
-                  className={`absolute inset-0 flex flex-col will-change-transform ${
-                    isMobile ? 'justify-start py-9 pr-[94px]' : 'justify-between py-[8vh] pr-[215px]'
+                  className={`absolute inset-0 flex flex-col justify-between will-change-transform ${
+                    isMobile ? 'pt-9 pb-8 pr-[84px] max-h-[380px]' : 'py-[8vh] pr-[215px]'
                   } ${
                     isOpen
                       ? 'translate-y-0 opacity-100 pointer-events-auto'
@@ -315,7 +356,7 @@ export function ContactStrip({
                   {isMobile ? (
                     <div
                       className="font-display leading-[0.86] tracking-[-0.02em]"
-                      style={{ fontSize: 'clamp(2.9rem, 12.6vw, 4.2rem)' }}
+                      style={{ fontSize: 'clamp(2.6rem, 11.8vw, 3.8rem)' }}
                     >
                       <span className="block">{mLine1}</span>
                       <span className="block">{mLine2}</span>
@@ -331,7 +372,7 @@ export function ContactStrip({
                     </div>
                   )}
 
-                  <div className={`flex ${isMobile ? 'mt-10 justify-start' : 'justify-end'}`}>
+                  <div className={`flex ${isMobile ? 'justify-start mt-6' : 'justify-end'}`}>
                     <RectButton
                       variant="black"
                       onClick={(e) => {
@@ -351,19 +392,19 @@ export function ContactStrip({
                   rightArrowsRef.current[idx] = el;
                 }}
                 aria-hidden="true"
-                className={`inline-flex items-center justify-center absolute pointer-events-none shrink-0 ${
+                className={`inline-flex items-center justify-center absolute top-1/2 -translate-y-1/2 pointer-events-none shrink-0 ${
                   isMobile
-                    ? 'right-4 bottom-2 opacity-100'
-                    : `right-[75px] top-1/2 -translate-y-1/2 ${
-                        anyOpen && !isOpen ? 'opacity-70' : 'opacity-100'
-                      }`
+                    ? 'right-4 opacity-100'
+                    : `right-[75px] ${anyOpen && !isOpen ? 'opacity-70' : 'opacity-100'}`
                 }`}
               >
                 <BrutalistArrow
                   color={item.fg}
                   className={
                     isMobile
-                      ? 'w-14 h-14'
+                      ? anyOpen && !isOpen
+                        ? 'w-11 h-11'
+                        : 'w-14 h-14'
                       : anyOpen && !isOpen
                         ? 'w-12 h-12 md:w-16 md:h-16'
                         : 'w-[clamp(56px,9.7vw,140px)] h-[clamp(54px,9.4vw,136px)]'
@@ -382,7 +423,7 @@ export function ContactStrip({
   }
 
   return (
-    <div ref={outerRef} className="relative z-[20] w-full bg-[#020202] h-[155vh] lg:h-[180vh]">
+    <div ref={outerRef} className="relative z-[20] w-full bg-transparent lg:bg-[#020202] h-[155vh] lg:h-[180vh]">
       <div className="sticky top-0 h-screen w-full overflow-hidden">{bandsEl}</div>
     </div>
   );

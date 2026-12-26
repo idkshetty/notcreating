@@ -36,12 +36,12 @@ interface HomePageProps {
 type PortraitPhase = 'hidden' | 'enter' | 'swap' | 'exit';
 
 const MOBILE_TEAM_META = [
-  { word: 'directors', bg: '#f8a351', fg: '#020202' },
-  { word: 'strategists', bg: '#f85e34', fg: '#020202' },
-  { word: 'builders', bg: '#3b758b', fg: '#eee3d1' },
-  { word: 'producers', bg: '#eee3d1', fg: '#020202' },
-  { word: 'filmmakers', bg: '#ff7852', fg: '#020202' },
-  { word: 'designers', bg: '#f3c969', fg: '#020202' },
+  { word: 'DIRECTORS', bg: '#f8a351', fg: '#020202' },
+  { word: 'STRATEGISTS', bg: '#f85e34', fg: '#020202' },
+  { word: 'BUILDERS', bg: '#3b758b', fg: '#eee3d1' },
+  { word: 'PRODUCERS', bg: '#eee3d1', fg: '#020202' },
+  { word: 'FILMMAKERS', bg: '#ff7852', fg: '#020202' },
+  { word: 'DESIGNERS', bg: '#f3c969', fg: '#020202' },
 ] as const;
 
 interface TeamPortraitState {
@@ -280,8 +280,24 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
     seq: 0,
   });
   const [mobileTeamIdx, setMobileTeamIdx] = useState(0);
+  const [pillWidths, setPillWidths] = useState<number[]>([]);
+  const pillWordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const mobileTeamTrackRef = useRef<HTMLDivElement | null>(null);
   const mobileTeamHeaderRef = useRef<HTMLDivElement | null>(null);
+
+  // Measure each mobile pill role word so the colored pill snugly fits the active word
+  useEffect(() => {
+    const measure = () => {
+      const next = pillWordRefs.current.map((el) => (el ? Math.ceil(el.scrollWidth) : 0));
+      if (next.some((w) => w > 0)) setPillWidths(next);
+    };
+    measure();
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(measure).catch(() => {});
+    }
+    window.addEventListener('resize', measure, { passive: true });
+    return () => window.removeEventListener('resize', measure);
+  }, []);
 
   // Stage 5: Stories (`BIG STORIES. BIG BUZZ.`)
   const storiesWrapRef = useRef<HTMLDivElement | null>(null);
@@ -794,13 +810,13 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
             },
           });
 
-          tEnter.to(dPoly, { topMid: 0, botMid: 100, duration: 0.72, ease: 'quart.inOut' }, 0);
+          tEnter.to(dPoly, { topMid: 0, botMid: 100, duration: 0.82, ease: 'quad.inOut' }, 0);
           tEnter.to(
             dPoly,
-            { topL: 0, topR: 0, botL: 100, botR: 100, duration: 0.88, ease: 'quad.inOut' },
-            0.12,
+            { topL: 0, topR: 0, botL: 100, botR: 100, duration: 1.0, ease: 'quad.inOut' },
+            0.04,
           );
-          tEnter.to(dPoly, { xTop: 35, xBot: 30, duration: 1.0, ease: 'quad.inOut' }, 0);
+          tEnter.to(dPoly, { xTop: 35, xBot: 35, duration: 1.0, ease: 'quad.inOut' }, 0);
 
           if (teamStackRef.current) {
             tEnter.fromTo(
@@ -1281,14 +1297,14 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
             },
           });
           if (aboutTopHalfRef.current && aboutBotHalfRef.current) {
-            aSplit.to(aboutTopHalfRef.current, { yPercent: -20, ease: 'quart.in' }, 0);
-            aSplit.to(aboutBotHalfRef.current, { yPercent: 20, ease: 'quart.in' }, 0);
+            aSplit.to(aboutTopHalfRef.current, { yPercent: -26, ease: 'quad.inOut' }, 0);
+            aSplit.to(aboutBotHalfRef.current, { yPercent: 26, ease: 'quad.inOut' }, 0);
           }
           if (aboutShadeRef.current)
             aSplit.to(aboutShadeRef.current, { opacity: 0.25, ease: 'quad.in' }, 0);
         }
 
-        // STAGE 4: TEAM — lockstep diamond tear, rolling role pill + horizontal scroll-scrubbed carousel
+        // STAGE 4: TEAM — wide horizontal wedge tear, rolling pill + borderless carousel
         if (teamWrapRef.current && teamInnerRef.current && teamViewRef.current) {
           const dPoly = {
             topL: 51,
@@ -1319,13 +1335,13 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
               },
             },
           });
-          tEnter.to(dPoly, { topMid: 0, botMid: 100, duration: 0.62, ease: 'quart.out' }, 0);
+          tEnter.to(dPoly, { topMid: 0, botMid: 100, duration: 0.82, ease: 'quad.inOut' }, 0);
           tEnter.to(
             dPoly,
-            { topL: 0, topR: 0, botL: 100, botR: 100, duration: 0.82, ease: 'quad.inOut' },
-            0.06,
+            { topL: 0, topR: 0, botL: 100, botR: 100, duration: 1.0, ease: 'quad.inOut' },
+            0.02,
           );
-          tEnter.to(dPoly, { xTop: 35, xBot: 30, duration: 0.9, ease: 'quad.inOut' }, 0);
+          tEnter.to(dPoly, { xTop: 35, xBot: 35, duration: 1.0, ease: 'quad.inOut' }, 0);
 
           if (mobileTeamHeaderRef.current) {
             tEnter.fromTo(
@@ -1337,8 +1353,8 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
           }
 
           if (mobileTeamTrackRef.current) {
-            const cardWidth = 224;
-            const cardStep = 240; // 224px width + 16px gap
+            const cardWidth = 196;
+            const cardStep = 212; // 196px width + 16px gap
             gsap.fromTo(
               mobileTeamTrackRef.current,
               { x: () => (window.innerWidth - cardWidth) / 2 },
@@ -1431,10 +1447,11 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
             sExit.to(storiesShadeRef.current, { opacity: 0.75, ease: 'quad.in' }, 0);
         }
 
-        // STAGE 6: CONTACT STRIP — Venetian-blind collapsing deck rise + exit
+        // STAGE 6: CONTACT STRIP — exact mobile Venetian-blind deck (stripH = vh - 74)
         if (contactWrapRef.current && contactInnerRef.current && contactViewRef.current) {
           const bands = contactInnerRef.current.querySelectorAll<HTMLElement>('[data-contact-band]');
           const cHeader = contactInnerRef.current.querySelector<HTMLElement>('[data-contact-header]');
+          const stripH = () => Math.max(200, window.innerHeight - 74);
 
           const ctEnter = gsap.timeline({
             scrollTrigger: {
@@ -1449,12 +1466,17 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
             },
           });
           if (cHeader) {
-            ctEnter.fromTo(cHeader, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'quad.out' }, 0.35);
+            ctEnter.fromTo(
+              cHeader,
+              { y: stripH },
+              { y: 0, duration: 1, ease: 'quad.inOut' },
+              0,
+            );
           }
           if (bands[0]) {
             ctEnter.fromTo(
               bands[0],
-              { y: () => window.innerHeight },
+              { y: stripH },
               { y: 0, duration: 1, ease: 'quad.inOut' },
               0,
             );
@@ -1462,7 +1484,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
           if (bands[1]) {
             ctEnter.fromTo(
               bands[1],
-              { y: () => window.innerHeight * 0.6667 },
+              { y: () => stripH() * 0.6667 },
               { y: 0, duration: 1, ease: 'quad.inOut' },
               0,
             );
@@ -1470,7 +1492,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
           if (bands[2]) {
             ctEnter.fromTo(
               bands[2],
-              { y: () => window.innerHeight * 0.3333 },
+              { y: () => stripH() * 0.3333 },
               { y: 0, duration: 1, ease: 'quad.inOut' },
               0,
             );
@@ -1905,30 +1927,35 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
             ref={teamInnerRef}
             className="relative h-screen w-full bg-[#760000] overflow-hidden"
           >
-            {/* MOBILE (<1025px): Scroll-driven rolling colored pill + horizontal grayscale→color portrait carousel */}
-            <div className="flex lg:hidden relative z-[5] h-full w-full flex-col justify-between pt-[82px] pb-7 overflow-hidden">
+            {/* MOBILE (<1025px): Clean borderless reference carousel with mainpage typography */}
+            <div className="flex lg:hidden relative z-[5] h-full w-full flex-col justify-start pt-[92px] pb-8 overflow-hidden">
               <div ref={mobileTeamHeaderRef} className="px-5">
-                <h2 className="flex flex-wrap items-center gap-2.5 font-sans font-semibold text-[32px] leading-[1.1] tracking-[-0.03em] text-[#eee3d1]">
-                  <span>We are</span>
+                <h2 className="flex flex-wrap items-center gap-2 font-display text-[36px] leading-[0.9] tracking-[-0.02em] text-[#eee3d1]">
+                  <span>WE ARE</span>
                   <span
-                    className="inline-flex items-start overflow-hidden rounded-xl px-3.5 h-[42px]"
+                    className="inline-flex items-start overflow-hidden rounded-lg px-3 h-[44px]"
                     style={{
+                      width: pillWidths[mobileTeamIdx] ? pillWidths[mobileTeamIdx] + 24 : undefined,
                       backgroundColor: MOBILE_TEAM_META[mobileTeamIdx].bg,
                       color: MOBILE_TEAM_META[mobileTeamIdx].fg,
-                      transition: 'background-color 0.35s ease, color 0.35s ease',
+                      transition:
+                        'width 0.38s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease, color 0.35s ease',
                     }}
                   >
                     <span
                       className="flex flex-col will-change-transform"
                       style={{
-                        transform: `translate3d(0, ${-mobileTeamIdx * 42}px, 0)`,
+                        transform: `translate3d(0, ${-mobileTeamIdx * 44}px, 0)`,
                         transition: 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
                       }}
                     >
-                      {MOBILE_TEAM_META.map((meta) => (
+                      {MOBILE_TEAM_META.map((meta, i) => (
                         <span
                           key={meta.word}
-                          className="h-[42px] shrink-0 flex items-center font-sans font-semibold text-[28px] leading-none tracking-[-0.02em] whitespace-nowrap"
+                          ref={(el) => {
+                            pillWordRefs.current[i] = el;
+                          }}
+                          className="h-[44px] w-fit shrink-0 flex items-center font-display text-[30px] leading-none tracking-[-0.02em] uppercase whitespace-nowrap"
                         >
                           {meta.word}
                         </span>
@@ -1937,7 +1964,7 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
                   </span>
                 </h2>
 
-                <p className="mt-3 font-sans text-[14.5px] leading-[1.45] text-[#eee3d1]/80 max-w-[330px]">
+                <p className="mt-3.5 font-editorial text-[19px] leading-[1.16] text-[#eee3d1]/88 max-w-[335px]">
                   CREATE Studios is a tight crew in Manipal &amp; Udupi building brands, films,
                   storefronts, and automation systems people actually value.
                 </p>
@@ -1945,15 +1972,15 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
                 <button
                   type="button"
                   onClick={() => onNavigate('/team')}
-                  className="mt-3.5 inline-flex items-center gap-2 font-sans text-[14.5px] font-semibold text-[#eee3d1] hover:text-[#f8a351] cursor-pointer focus:outline-none"
+                  className="mt-4 inline-flex items-center gap-2 font-display text-[17px] tracking-[0.04em] uppercase text-[#eee3d1] hover:text-[#f8a351] cursor-pointer focus:outline-none"
                 >
-                  <span>Get to know the team</span>
+                  <span>GET TO KNOW THE TEAM</span>
                   <span aria-hidden="true">→</span>
                 </button>
               </div>
 
-              {/* Horizontal scroll-scrubbed portrait track */}
-              <div className="relative flex-1 flex items-center w-full overflow-hidden my-2">
+              {/* Borderless horizontal scroll-scrubbed portrait track */}
+              <div className="relative flex-1 flex items-center w-full overflow-hidden mt-4">
                 <div
                   ref={mobileTeamTrackRef}
                   className="flex items-start gap-4 will-change-transform"
@@ -1966,17 +1993,9 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
                         key={m.num}
                         type="button"
                         onClick={() => onNavigate('/team')}
-                        className="w-[224px] shrink-0 text-left cursor-pointer focus:outline-none"
+                        className="w-[196px] shrink-0 text-left cursor-pointer focus:outline-none"
                       >
-                        <div
-                          className={`relative w-[224px] aspect-[4/5] rounded-2xl overflow-hidden shadow-xl transition-all duration-500 ${
-                            isActive ? 'scale-100 ring-2' : 'scale-[0.96]'
-                          }`}
-                          style={{
-                            backgroundColor: isActive ? meta.bg : '#2a0808',
-                            boxShadow: isActive ? `0 0 0 2px ${meta.bg}` : undefined,
-                          }}
-                        >
+                        <div className="relative w-[196px] aspect-[3/4] rounded-[14px] overflow-hidden bg-[#2a0808]">
                           {m.image && (
                             <img
                               src={m.image}
@@ -1985,13 +2004,13 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
                               decoding="async"
                               className={`h-full w-full object-cover object-top transition-all duration-500 ease-out ${
                                 isActive
-                                  ? 'grayscale-0 contrast-100 opacity-100 scale-[1.02]'
-                                  : 'grayscale contrast-105 opacity-75 scale-100'
+                                  ? 'grayscale-0 contrast-100 opacity-100'
+                                  : 'grayscale contrast-105 opacity-80'
                               }`}
                             />
                           )}
                         </div>
-                        <div className="mt-3 px-0.5">
+                        <div className="mt-3">
                           <div className="flex items-center gap-2">
                             <span
                               aria-hidden="true"
@@ -2003,15 +2022,15 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
                               }}
                             />
                             <span
-                              className={`font-sans font-semibold text-[15px] leading-tight transition-colors duration-300 ${
-                                isActive ? 'text-[#eee3d1]' : 'text-[#eee3d1]/60'
+                              className={`font-display text-[21px] leading-[0.95] tracking-[-0.01em] transition-colors duration-300 ${
+                                isActive ? 'text-[#eee3d1]' : 'text-[#eee3d1]/55'
                               }`}
                             >
                               {m.name}
                             </span>
                           </div>
                           <p
-                            className={`pl-4 mt-0.5 font-sans text-[13px] leading-snug transition-colors duration-300 ${
+                            className={`pl-4 mt-1 font-sans text-[13px] leading-snug transition-colors duration-300 ${
                               isActive ? 'text-[#eee3d1]/85' : 'text-[#eee3d1]/45'
                             }`}
                           >
@@ -2022,28 +2041,6 @@ export function HomePage({ ready, onNavigate, onOpenDrawer, onOpenVimeo }: HomeP
                     );
                   })}
                 </div>
-              </div>
-
-              {/* Bottom subtle 6-segment scroll progress indicator */}
-              <div className="px-5 flex items-center justify-between text-xs font-sans text-[#eee3d1]/60">
-                <div className="flex items-center gap-1.5">
-                  {MOBILE_TEAM_META.map((meta, idx) => {
-                    const active = idx === mobileTeamIdx;
-                    return (
-                      <span
-                        key={meta.word}
-                        className="h-1.5 rounded-full transition-all duration-300"
-                        style={{
-                          width: active ? 22 : 6,
-                          backgroundColor: active ? meta.bg : 'rgba(238, 227, 209, 0.28)',
-                        }}
-                      />
-                    );
-                  })}
-                </div>
-                <span className="tabular-nums font-medium">
-                  0{mobileTeamIdx + 1} / 0{FEATURED_TEAM_HOME.length}
-                </span>
               </div>
             </div>
 
